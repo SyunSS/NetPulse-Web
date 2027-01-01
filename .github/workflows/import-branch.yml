@@ -1,0 +1,39 @@
+name: Import current branch snapshot
+
+on:
+  push:
+    branches:
+      - refactor/netpulse-v2
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: refactor/netpulse-v2
+          fetch-depth: 0
+
+      - name: Download and extract snapshot
+        env:
+          SNAPSHOT_URL: https://tmpfiles.org/dl/1798825225.ce18124166b62dd3/wfeEeBOvztEi/netpulse-branch.tar.gz
+          SNAPSHOT_SHA256: f4eaab00d1a1bd3a6d33f38546427d6451f6823c0da9d3fbcd61ab9712e59494
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 5 -A 'Mozilla/5.0' "$SNAPSHOT_URL" -o /tmp/netpulse.tar.gz
+          echo "$SNAPSHOT_SHA256  /tmp/netpulse.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/netpulse.tar.gz -C .
+          rm -f .github/workflows/import-branch.yml
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "SyunSS"
+          git config user.email "85484130+SyunSS@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: complete NetPulse v2 web refactor"
+          git push origin HEAD:refs/heads/refactor/netpulse-v2
