@@ -21,7 +21,7 @@ jobs:
 
       - name: Download and extract snapshot
         env:
-          SNAPSHOT_URL: https://tmpfiles.org/dl/1798825225.ce18124166b62dd3/wfeEeBOvztEi/netpulse-branch.tar.gz
+          SNAPSHOT_URL: https://tmpfiles.org/dl/1798825683.fd081a1dcd5da70f/wUeseNOQpLXr/netpulse-branch.tar.gz
           SNAPSHOT_SHA256: f4eaab00d1a1bd3a6d33f38546427d6451f6823c0da9d3fbcd61ab9712e59494
         run: |
           set -euo pipefail
