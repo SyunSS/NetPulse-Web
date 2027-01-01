@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   import:
+    if: github.event.head_commit.message != 'feat: complete NetPulse v2 web refactor'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout branch
@@ -27,7 +28,7 @@ jobs:
           curl -fsSL --retry 5 --retry-delay 5 -A 'Mozilla/5.0' "$SNAPSHOT_URL" -o /tmp/netpulse.tar.gz
           echo "$SNAPSHOT_SHA256  /tmp/netpulse.tar.gz" | sha256sum -c -
           tar -xzf /tmp/netpulse.tar.gz -C .
-          rm -f .github/workflows/import-branch.yml
+          git checkout -- .github/workflows
 
       - name: Commit and push
         run: |
