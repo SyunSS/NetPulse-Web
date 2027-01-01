@@ -2,7 +2,9 @@ name: Build and Push Docker Image
 
 on:
   push:
-    branches: [master]
+    branches:
+      - master
+      - refactor/netpulse-v2
     paths-ignore:
       - '**.md'
   workflow_dispatch:
