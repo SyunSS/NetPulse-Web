@@ -1,13 +1,19 @@
 mod api;
+mod capture;
 mod config;
 mod database;
 mod engines;
+mod executor;
+mod login_browser;
+mod measurement;
 mod models;
+mod plans;
+mod platforms;
 mod report;
-mod scheduler;
 mod services;
 mod storage;
 mod utils;
+mod v2;
 mod worker;
 
 use std::net::SocketAddr;
@@ -16,11 +22,10 @@ use std::sync::Arc;
 use tokio::sync::{broadcast, mpsc};
 use tower_http::cors::{Any, CorsLayer};
 use tower_http::services::{ServeDir, ServeFile};
-use tracing::info;
+use tracing::{info, warn};
 
 use crate::config::AppConfig;
 use crate::database::init_db;
-use crate::scheduler::PlanScheduler;
 use crate::utils::ratelimit::RateLimiter;
 use crate::utils::response::AppState;
 use crate::worker::TaskWorker;
@@ -60,6 +65,13 @@ async fn main() -> anyhow::Result<()> {
 
     let db_pool = init_db(config.database_path()).await?;
     info!("数据库初始化完成");
+    let legacy_plans = crate::plans::import_legacy_plans(&db_pool).await?;
+    info!(
+        "旧计划迁移完成: 新增 {} 个计划、{} 个目标项；跳过 {} 个计划",
+        legacy_plans.imported_plans,
+        legacy_plans.imported_items,
+        legacy_plans.skipped_plans
+    );
 
     let (task_tx, task_rx) = mpsc::channel::<crate::utils::response::TaskJob>(32);
     let (progress_tx, _) = broadcast::channel::<crate::utils::response::ProgressMessage>(256);
@@ -77,11 +89,35 @@ async fn main() -> anyhow::Result<()> {
     worker.start();
     info!("TaskWorker 已启动");
 
-    let scheduler = PlanScheduler::new(db_pool.clone(), task_tx.clone(), progress_tx.clone());
-    scheduler.start();
-    info!("PlanScheduler 已启动");
-
     let rate_limiter = std::sync::Arc::new(RateLimiter::new(10, 60)); // 每分钟10次
+
+    let executor = match crate::executor::Executor::new(
+        db_pool.clone(),
+        crate::executor::ExecutorConfig::from_app_config(&config),
+    ) {
+        Ok(executor) => {
+            let executor = Arc::new(executor);
+            match executor.start().await {
+                Ok(()) => {
+                    info!("V2 Executor 已启动");
+                    Some(executor)
+                }
+                Err(error) => {
+                    warn!("V2 Executor 启动失败: {error}");
+                    None
+                }
+            }
+        }
+        Err(error) => {
+            warn!("V2 Executor 初始化失败: {error}");
+            None
+        }
+    };
+    let task_executor: Option<Arc<dyn crate::v2::executor::TaskExecutor>> = executor
+        .as_ref()
+        .map(|executor| executor.clone() as Arc<dyn crate::v2::executor::TaskExecutor>);
+    let plan_scheduler = crate::plans::scheduler::spawn(db_pool.clone(), task_executor.clone());
+    info!("V2 PlanScheduler 已启动");
 
     let state = AppState {
         db: db_pool,
@@ -90,13 +126,17 @@ async fn main() -> anyhow::Result<()> {
         progress_tx,
         cancel_tx,
         rate_limiter,
+        task_executor,
     };
+    let login_browser = Arc::new(crate::login_browser::LoginBrowserManager::new(
+        crate::login_browser::LoginBrowserConfig::from_app_config(&config),
+    ));
 
     // The development server uses Vite's same-origin proxy. Do not reflect
     // arbitrary origins; deployments that need cross-origin access should
     // terminate CORS at their trusted reverse proxy.
-    let app =
-        api::build_router(state).layer(CorsLayer::new().allow_methods(Any).allow_headers(Any));
+    let app = api::build_router_with_login_browser(state, login_browser.clone())
+        .layer(CorsLayer::new().allow_methods(Any).allow_headers(Any));
 
     let app = if std::path::Path::new("frontend-dist").exists() {
         info!("前端静态文件模式已启用 (frontend-dist/)");
@@ -111,11 +151,19 @@ async fn main() -> anyhow::Result<()> {
     info!("服务器启动: http://{}", addr);
 
     let listener = tokio::net::TcpListener::bind(addr).await?;
-    axum::serve(
+    let serve_result = axum::serve(
         listener,
         app.into_make_service_with_connect_info::<SocketAddr>(),
     )
-    .await?;
+    .await;
+    if let Some(executor) = executor {
+        if let Err(error) = executor.shutdown().await {
+            warn!("V2 Executor 关闭失败: {error}");
+        }
+    }
+    plan_scheduler.abort();
+    login_browser.shutdown().await;
+    serve_result?;
 
     Ok(())
 }

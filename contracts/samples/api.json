@@ -1,0 +1,3051 @@
+{
+  "examples": [
+    {
+      "schema": "urn:netpulse:contract:task:1.0.0#/$defs/CreateTaskRequest",
+      "value": {
+        "task_type": "video",
+        "mode": "quick",
+        "targets": [
+          "https://video.example.test/watch/42"
+        ],
+        "repeat_count": 1,
+        "max_attempts": 2
+      }
+    },
+    {
+      "schema": "urn:netpulse:contract:task:1.0.0#/$defs/RetryTaskRequest",
+      "value": {
+        "item_ids": [
+          "itm_video_quick_1"
+        ]
+      }
+    },
+    {
+      "schema": "urn:netpulse:contract:task:1.0.0#/$defs/PlanCreateRequest",
+      "value": {
+        "name": "每日音视频",
+        "enabled": true,
+        "schedule": {
+          "cron": "0 8 * * *",
+          "timezone": "Asia/Shanghai"
+        },
+        "items": [
+          {
+            "task_type": "video",
+            "mode": "quick",
+            "target": "https://video.example.test/watch/42",
+            "repeat_count": 1,
+            "max_attempts": 2
+          }
+        ]
+      }
+    },
+    {
+      "schema": "urn:netpulse:contract:task:1.0.0#/$defs/PlanRunCreateRequest",
+      "value": {
+        "trigger": "manual"
+      }
+    },
+    {
+      "schema": "urn:netpulse:contract:overview:1.0.0#/$defs/OverviewQuery",
+      "value": {
+        "from": "2026-01-01T00:00:00.000Z",
+        "to": "2026-01-01T01:00:00.000Z",
+        "timezone": "Asia/Shanghai",
+        "granularity": "total",
+        "dimensions": [
+          "target",
+          "task_type",
+          "mode",
+          "platform"
+        ],
+        "metrics": [
+          {
+            "metric_id": "website.response_status",
+            "aggregation": "success_ratio"
+          },
+          {
+            "metric_id": "website.lcp_ms",
+            "aggregation": "mean"
+          },
+          {
+            "metric_id": "video.http_status",
+            "aggregation": "success_ratio"
+          },
+          {
+            "metric_id": "video.startup_ms",
+            "aggregation": "mean"
+          },
+          {
+            "metric_id": "video.manifest_bytes",
+            "aggregation": "sum"
+          }
+        ],
+        "filters": {},
+        "comparison": "previous_period",
+        "anomaly_rule": {
+          "minimum_denominator": 2,
+          "relative_change_threshold": 0.2
+        }
+      }
+    },
+    {
+      "schema": "urn:netpulse:contract:api:2.0.0#/$defs/TaskDetailResponse",
+      "value": {
+        "request_id": "req_contract",
+        "data": {
+          "task": {
+            "task_id": "tsk_video_quick",
+            "task_type": "video",
+            "mode": "quick",
+            "target_count": 1,
+            "repeat_count": 1,
+            "max_attempts": 2,
+            "metric_ids": [
+              "video.dns_ms",
+              "video.tcp_ms",
+              "video.http_status",
+              "video.startup_ms",
+              "video.media_payload_bytes",
+              "video.manifest_bytes",
+              "video.segment_count"
+            ],
+            "status": "completed",
+            "created_at": "2026-01-01T00:00:03.000Z",
+            "started_at": "2026-01-01T00:00:03.100Z",
+            "finished_at": "2026-01-01T00:00:09.000Z",
+            "plan_id": null,
+            "plan_run_id": null,
+            "execution": {
+              "planned": 1,
+              "not_started": 0,
+              "running": 0,
+              "completed": 1,
+              "failed": 0,
+              "cancelled": 0
+            },
+            "completeness": {
+              "numerator": 1,
+              "denominator": 1,
+              "rate": 1.0
+            },
+            "playback": {
+              "played": 1,
+              "failed": 0,
+              "blocked": 0,
+              "not_started": 0,
+              "denominator": 1,
+              "rate": 1.0
+            }
+          },
+          "metric_definitions": [
+            {
+              "metric_id": "video.dns_ms",
+              "version": "1.0.0",
+              "label": "主内容 DNS 耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "network",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "video.quick",
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.tcp_ms",
+              "version": "1.0.0",
+              "label": "主内容 TCP 连接耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "network",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "video.quick",
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.http_status",
+              "version": "1.0.0",
+              "label": "主内容 HTTP 状态码",
+              "value_type": "integer",
+              "unit": "status_code",
+              "precision_digits": 0,
+              "nullable": false,
+              "minimum": 100,
+              "maximum": 599,
+              "source_kind": "network",
+              "aggregations": [
+                "min",
+                "max",
+                "success_ratio"
+              ],
+              "success_when": {
+                "operator": "between",
+                "lower": 200,
+                "upper": 399
+              },
+              "modes": [
+                "video.quick",
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.startup_ms",
+              "version": "1.0.0",
+              "label": "播放启动耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "player",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "video.quick",
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.media_payload_bytes",
+              "version": "1.0.0",
+              "label": "主内容媒体载荷字节",
+              "value_type": "integer",
+              "unit": "byte",
+              "precision_digits": 0,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "network",
+              "aggregations": [
+                "mean",
+                "sum"
+              ],
+              "modes": [
+                "video.quick",
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.manifest_bytes",
+              "version": "1.0.0",
+              "label": "媒体清单字节",
+              "value_type": "integer",
+              "unit": "byte",
+              "precision_digits": 0,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "network",
+              "aggregations": [
+                "mean",
+                "sum"
+              ],
+              "modes": [
+                "video.quick",
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.segment_count",
+              "version": "1.0.0",
+              "label": "主内容媒体响应数量",
+              "value_type": "integer",
+              "unit": "count",
+              "precision_digits": 0,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "network",
+              "aggregations": [
+                "mean",
+                "sum"
+              ],
+              "modes": [
+                "video.quick",
+                "video.full"
+              ]
+            }
+          ],
+          "items": [
+            {
+              "item_id": "itm_video_quick_1",
+              "target": "https://video.example.test/watch/42",
+              "platform": "generic",
+              "repeat_index": 1,
+              "latest_attempt_id": "att_video_quick_1_2",
+              "attempt_ids": [
+                "att_video_quick_1_1",
+                "att_video_quick_1_2"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schema": "urn:netpulse:contract:api:2.0.0#/$defs/ResultSetResponse",
+      "value": {
+        "request_id": "req_contract",
+        "data": {
+          "scope": "task",
+          "scope_id": "tsk_video_quick",
+          "generated_at": "2026-01-01T00:00:07.000Z",
+          "definitions": [
+            {
+              "metric_id": "video.dns_ms",
+              "version": "1.0.0"
+            },
+            {
+              "metric_id": "video.tcp_ms",
+              "version": "1.0.0"
+            },
+            {
+              "metric_id": "video.http_status",
+              "version": "1.0.0"
+            },
+            {
+              "metric_id": "video.startup_ms",
+              "version": "1.0.0"
+            },
+            {
+              "metric_id": "video.media_payload_bytes",
+              "version": "1.0.0"
+            },
+            {
+              "metric_id": "video.manifest_bytes",
+              "version": "1.0.0"
+            },
+            {
+              "metric_id": "video.segment_count",
+              "version": "1.0.0"
+            }
+          ],
+          "summary": {
+            "execution": {
+              "planned": 1,
+              "not_started": 0,
+              "running": 0,
+              "completed": 1,
+              "failed": 0,
+              "cancelled": 0
+            },
+            "completeness": {
+              "numerator": 1,
+              "denominator": 1,
+              "rate": 1.0
+            },
+            "playback": {
+              "played": 1,
+              "failed": 0,
+              "blocked": 0,
+              "not_started": 0,
+              "denominator": 1,
+              "rate": 1.0
+            }
+          },
+          "tasks": [
+            {
+              "task": {
+                "task_id": "tsk_video_quick",
+                "task_type": "video",
+                "mode": "quick",
+                "target_count": 1,
+                "repeat_count": 1,
+                "max_attempts": 2,
+                "metric_ids": [
+                  "video.dns_ms",
+                  "video.tcp_ms",
+                  "video.http_status",
+                  "video.startup_ms",
+                  "video.media_payload_bytes",
+                  "video.manifest_bytes",
+                  "video.segment_count"
+                ],
+                "status": "completed",
+                "created_at": "2026-01-01T00:00:03.000Z",
+                "started_at": "2026-01-01T00:00:03.100Z",
+                "finished_at": "2026-01-01T00:00:09.000Z",
+                "plan_id": null,
+                "plan_run_id": null,
+                "execution": {
+                  "planned": 1,
+                  "not_started": 0,
+                  "running": 0,
+                  "completed": 1,
+                  "failed": 0,
+                  "cancelled": 0
+                },
+                "completeness": {
+                  "numerator": 1,
+                  "denominator": 1,
+                  "rate": 1.0
+                },
+                "playback": {
+                  "played": 1,
+                  "failed": 0,
+                  "blocked": 0,
+                  "not_started": 0,
+                  "denominator": 1,
+                  "rate": 1.0
+                }
+              },
+              "items": [
+                {
+                  "item_id": "itm_video_quick_1",
+                  "target": "https://video.example.test/watch/42",
+                  "platform": "generic",
+                  "repeat_index": 1,
+                  "latest_attempt_id": "att_video_quick_1_2",
+                  "attempts": [
+                    {
+                      "attempt_id": "att_video_quick_1_1",
+                      "sequence": 1,
+                      "kind": "initial",
+                      "retry_of_attempt_id": null,
+                      "status": "failed",
+                      "validity": "valid",
+                      "invalid_reasons": [],
+                      "playback": {
+                        "state": "failed",
+                        "play_success": false,
+                        "ended": false,
+                        "canceled": false,
+                        "startup_evidence": null
+                      },
+                      "started_at": "2026-01-01T00:00:03.100Z",
+                      "finished_at": "2026-01-01T00:00:04.100Z",
+                      "error": {
+                        "code": "timeout",
+                        "message": "video collector exceeded run budget"
+                      },
+                      "samples": [
+                        {
+                          "sample_id": "smp_video_quick_fail_1_0",
+                          "metric_id": "video.dns_ms",
+                          "definition_version": "1.0.0",
+                          "status": "collection_failed",
+                          "value": null,
+                          "unit": "ms",
+                          "source": {
+                            "kind": "network",
+                            "name": "probe.video_dns_ms",
+                            "version": null
+                          },
+                          "precision_digits": 1,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:03.200Z",
+                            "ended_at": "2026-01-01T00:00:04.000Z"
+                          },
+                          "reason": {
+                            "code": "timeout"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_fail_1_1",
+                          "metric_id": "video.tcp_ms",
+                          "definition_version": "1.0.0",
+                          "status": "collection_failed",
+                          "value": null,
+                          "unit": "ms",
+                          "source": {
+                            "kind": "network",
+                            "name": "probe.video_tcp_ms",
+                            "version": null
+                          },
+                          "precision_digits": 1,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:03.200Z",
+                            "ended_at": "2026-01-01T00:00:04.000Z"
+                          },
+                          "reason": {
+                            "code": "timeout"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_fail_1_2",
+                          "metric_id": "video.http_status",
+                          "definition_version": "1.0.0",
+                          "status": "collection_failed",
+                          "value": null,
+                          "unit": "status_code",
+                          "source": {
+                            "kind": "network",
+                            "name": "probe.video_http_status",
+                            "version": null
+                          },
+                          "precision_digits": 0,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:03.200Z",
+                            "ended_at": "2026-01-01T00:00:04.000Z"
+                          },
+                          "reason": {
+                            "code": "timeout"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_fail_1_3",
+                          "metric_id": "video.startup_ms",
+                          "definition_version": "1.0.0",
+                          "status": "collection_failed",
+                          "value": null,
+                          "unit": "ms",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.video_startup_ms",
+                            "version": null
+                          },
+                          "precision_digits": 1,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:03.200Z",
+                            "ended_at": "2026-01-01T00:00:04.000Z"
+                          },
+                          "reason": {
+                            "code": "timeout"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_fail_1_4",
+                          "metric_id": "video.media_payload_bytes",
+                          "definition_version": "1.0.0",
+                          "status": "collection_failed",
+                          "value": null,
+                          "unit": "byte",
+                          "source": {
+                            "kind": "network",
+                            "name": "probe.video_media_payload_bytes",
+                            "version": null
+                          },
+                          "precision_digits": 0,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:03.200Z",
+                            "ended_at": "2026-01-01T00:00:04.000Z"
+                          },
+                          "reason": {
+                            "code": "timeout"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_fail_1_5",
+                          "metric_id": "video.manifest_bytes",
+                          "definition_version": "1.0.0",
+                          "status": "collection_failed",
+                          "value": null,
+                          "unit": "byte",
+                          "source": {
+                            "kind": "network",
+                            "name": "probe.video_manifest_bytes",
+                            "version": null
+                          },
+                          "precision_digits": 0,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:03.200Z",
+                            "ended_at": "2026-01-01T00:00:04.000Z"
+                          },
+                          "reason": {
+                            "code": "timeout"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_fail_1_6",
+                          "metric_id": "video.segment_count",
+                          "definition_version": "1.0.0",
+                          "status": "collection_failed",
+                          "value": null,
+                          "unit": "count",
+                          "source": {
+                            "kind": "network",
+                            "name": "probe.video_segment_count",
+                            "version": null
+                          },
+                          "precision_digits": 0,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:03.200Z",
+                            "ended_at": "2026-01-01T00:00:04.000Z"
+                          },
+                          "reason": {
+                            "code": "timeout"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_fail_1_7",
+                          "metric_id": "video.download_rate_bytes_per_second",
+                          "definition_version": "1.0.0",
+                          "status": "not_collected",
+                          "value": null,
+                          "unit": "byte_per_second",
+                          "source": {
+                            "kind": "derived",
+                            "name": "probe.video_download_rate_bytes_per_second",
+                            "version": null
+                          },
+                          "precision_digits": 0,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:03.200Z",
+                            "ended_at": "2026-01-01T00:00:04.000Z"
+                          },
+                          "reason": {
+                            "code": "window_closed"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_fail_1_8",
+                          "metric_id": "video.rebuffer_count",
+                          "definition_version": "1.0.0",
+                          "status": "not_collected",
+                          "value": null,
+                          "unit": "count",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.video_rebuffer_count",
+                            "version": null
+                          },
+                          "precision_digits": 0,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:03.200Z",
+                            "ended_at": "2026-01-01T00:00:04.000Z"
+                          },
+                          "reason": {
+                            "code": "window_closed"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_fail_1_9",
+                          "metric_id": "video.rebuffer_ms",
+                          "definition_version": "1.0.0",
+                          "status": "not_collected",
+                          "value": null,
+                          "unit": "ms",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.video_rebuffer_ms",
+                            "version": null
+                          },
+                          "precision_digits": 1,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:03.200Z",
+                            "ended_at": "2026-01-01T00:00:04.000Z"
+                          },
+                          "reason": {
+                            "code": "window_closed"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_fail_1_10",
+                          "metric_id": "video.active_play_ms",
+                          "definition_version": "1.0.0",
+                          "status": "not_collected",
+                          "value": null,
+                          "unit": "ms",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.video_active_play_ms",
+                            "version": null
+                          },
+                          "precision_digits": 1,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:03.200Z",
+                            "ended_at": "2026-01-01T00:00:04.000Z"
+                          },
+                          "reason": {
+                            "code": "window_closed"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_fail_1_11",
+                          "metric_id": "video.rebuffer_ratio",
+                          "definition_version": "1.0.0",
+                          "status": "not_collected",
+                          "value": null,
+                          "unit": "ratio",
+                          "source": {
+                            "kind": "derived",
+                            "name": "probe.video_rebuffer_ratio",
+                            "version": null
+                          },
+                          "precision_digits": 4,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:03.200Z",
+                            "ended_at": "2026-01-01T00:00:04.000Z"
+                          },
+                          "reason": {
+                            "code": "window_closed"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_fail_1_12",
+                          "metric_id": "video.observed_fps",
+                          "definition_version": "1.0.0",
+                          "status": "not_collected",
+                          "value": null,
+                          "unit": "frame_per_second",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.video_observed_fps",
+                            "version": null
+                          },
+                          "precision_digits": 1,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:03.200Z",
+                            "ended_at": "2026-01-01T00:00:04.000Z"
+                          },
+                          "reason": {
+                            "code": "window_closed"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_fail_1_13",
+                          "metric_id": "video.dropped_frames",
+                          "definition_version": "1.0.0",
+                          "status": "not_collected",
+                          "value": null,
+                          "unit": "count",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.video_dropped_frames",
+                            "version": null
+                          },
+                          "precision_digits": 0,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:03.200Z",
+                            "ended_at": "2026-01-01T00:00:04.000Z"
+                          },
+                          "reason": {
+                            "code": "window_closed"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_fail_1_14",
+                          "metric_id": "video.decoded_frames",
+                          "definition_version": "1.0.0",
+                          "status": "not_collected",
+                          "value": null,
+                          "unit": "count",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.video_decoded_frames",
+                            "version": null
+                          },
+                          "precision_digits": 0,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:03.200Z",
+                            "ended_at": "2026-01-01T00:00:04.000Z"
+                          },
+                          "reason": {
+                            "code": "window_closed"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_fail_1_15",
+                          "metric_id": "video.duration_ms",
+                          "definition_version": "1.0.0",
+                          "status": "not_collected",
+                          "value": null,
+                          "unit": "ms",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.video_duration_ms",
+                            "version": null
+                          },
+                          "precision_digits": 1,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:03.200Z",
+                            "ended_at": "2026-01-01T00:00:04.000Z"
+                          },
+                          "reason": {
+                            "code": "window_closed"
+                          }
+                        }
+                      ],
+                      "artifacts": [],
+                      "events": [
+                        {
+                          "at_ms": 0,
+                          "kind": "navigate_start",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.timeline",
+                            "version": null
+                          },
+                          "detail": null,
+                          "metric_ids": []
+                        },
+                        {
+                          "at_ms": 900,
+                          "kind": "collect_timeout",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.timeline",
+                            "version": null
+                          },
+                          "detail": "startup not observed",
+                          "metric_ids": []
+                        }
+                      ]
+                    },
+                    {
+                      "attempt_id": "att_video_quick_1_2",
+                      "sequence": 2,
+                      "kind": "retry",
+                      "retry_of_attempt_id": "att_video_quick_1_1",
+                      "status": "completed",
+                      "validity": "valid",
+                      "invalid_reasons": [],
+                      "playback": {
+                        "state": "played",
+                        "play_success": true,
+                        "ended": false,
+                        "canceled": false,
+                        "startup_evidence": "rvfc"
+                      },
+                      "started_at": "2026-01-01T00:00:04.200Z",
+                      "finished_at": "2026-01-01T00:00:05.200Z",
+                      "error": null,
+                      "samples": [
+                        {
+                          "sample_id": "smp_video_quick_retry_2_0",
+                          "metric_id": "video.dns_ms",
+                          "definition_version": "1.0.0",
+                          "status": "observed",
+                          "value": 0.0,
+                          "unit": "ms",
+                          "source": {
+                            "kind": "network",
+                            "name": "probe.video_dns_ms",
+                            "version": null
+                          },
+                          "precision_digits": 1,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:04.300Z",
+                            "ended_at": "2026-01-01T00:00:05.100Z"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_retry_2_1",
+                          "metric_id": "video.tcp_ms",
+                          "definition_version": "1.0.0",
+                          "status": "observed",
+                          "value": 2.5,
+                          "unit": "ms",
+                          "source": {
+                            "kind": "network",
+                            "name": "probe.video_tcp_ms",
+                            "version": null
+                          },
+                          "precision_digits": 1,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:04.300Z",
+                            "ended_at": "2026-01-01T00:00:05.100Z"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_retry_2_2",
+                          "metric_id": "video.http_status",
+                          "definition_version": "1.0.0",
+                          "status": "observed",
+                          "value": 200.0,
+                          "unit": "status_code",
+                          "source": {
+                            "kind": "network",
+                            "name": "probe.video_http_status",
+                            "version": null
+                          },
+                          "precision_digits": 0,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:04.300Z",
+                            "ended_at": "2026-01-01T00:00:05.100Z"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_retry_2_3",
+                          "metric_id": "video.startup_ms",
+                          "definition_version": "1.0.0",
+                          "status": "observed",
+                          "value": 512.3,
+                          "unit": "ms",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.video_startup_ms",
+                            "version": null
+                          },
+                          "precision_digits": 1,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:04.300Z",
+                            "ended_at": "2026-01-01T00:00:05.100Z"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_retry_2_4",
+                          "metric_id": "video.media_payload_bytes",
+                          "definition_version": "1.0.0",
+                          "status": "observed",
+                          "value": 4096.0,
+                          "unit": "byte",
+                          "source": {
+                            "kind": "network",
+                            "name": "probe.video_media_payload_bytes",
+                            "version": null
+                          },
+                          "precision_digits": 0,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:04.300Z",
+                            "ended_at": "2026-01-01T00:00:05.100Z"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_retry_2_5",
+                          "metric_id": "video.manifest_bytes",
+                          "definition_version": "1.0.0",
+                          "status": "observed",
+                          "value": 0.0,
+                          "unit": "byte",
+                          "source": {
+                            "kind": "network",
+                            "name": "probe.video_manifest_bytes",
+                            "version": null
+                          },
+                          "precision_digits": 0,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:04.300Z",
+                            "ended_at": "2026-01-01T00:00:05.100Z"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_retry_2_6",
+                          "metric_id": "video.segment_count",
+                          "definition_version": "1.0.0",
+                          "status": "observed",
+                          "value": 1.0,
+                          "unit": "count",
+                          "source": {
+                            "kind": "network",
+                            "name": "probe.video_segment_count",
+                            "version": null
+                          },
+                          "precision_digits": 0,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:04.300Z",
+                            "ended_at": "2026-01-01T00:00:05.100Z"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_retry_2_7",
+                          "metric_id": "video.download_rate_bytes_per_second",
+                          "definition_version": "1.0.0",
+                          "status": "not_collected",
+                          "value": null,
+                          "unit": "byte_per_second",
+                          "source": {
+                            "kind": "derived",
+                            "name": "probe.video_download_rate_bytes_per_second",
+                            "version": null
+                          },
+                          "precision_digits": 0,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:04.300Z",
+                            "ended_at": "2026-01-01T00:00:05.100Z"
+                          },
+                          "reason": {
+                            "code": "window_closed"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_retry_2_8",
+                          "metric_id": "video.rebuffer_count",
+                          "definition_version": "1.0.0",
+                          "status": "not_collected",
+                          "value": null,
+                          "unit": "count",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.video_rebuffer_count",
+                            "version": null
+                          },
+                          "precision_digits": 0,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:04.300Z",
+                            "ended_at": "2026-01-01T00:00:05.100Z"
+                          },
+                          "reason": {
+                            "code": "window_closed"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_retry_2_9",
+                          "metric_id": "video.rebuffer_ms",
+                          "definition_version": "1.0.0",
+                          "status": "not_collected",
+                          "value": null,
+                          "unit": "ms",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.video_rebuffer_ms",
+                            "version": null
+                          },
+                          "precision_digits": 1,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:04.300Z",
+                            "ended_at": "2026-01-01T00:00:05.100Z"
+                          },
+                          "reason": {
+                            "code": "window_closed"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_retry_2_10",
+                          "metric_id": "video.active_play_ms",
+                          "definition_version": "1.0.0",
+                          "status": "not_collected",
+                          "value": null,
+                          "unit": "ms",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.video_active_play_ms",
+                            "version": null
+                          },
+                          "precision_digits": 1,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:04.300Z",
+                            "ended_at": "2026-01-01T00:00:05.100Z"
+                          },
+                          "reason": {
+                            "code": "window_closed"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_retry_2_11",
+                          "metric_id": "video.rebuffer_ratio",
+                          "definition_version": "1.0.0",
+                          "status": "not_collected",
+                          "value": null,
+                          "unit": "ratio",
+                          "source": {
+                            "kind": "derived",
+                            "name": "probe.video_rebuffer_ratio",
+                            "version": null
+                          },
+                          "precision_digits": 4,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:04.300Z",
+                            "ended_at": "2026-01-01T00:00:05.100Z"
+                          },
+                          "reason": {
+                            "code": "window_closed"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_retry_2_12",
+                          "metric_id": "video.observed_fps",
+                          "definition_version": "1.0.0",
+                          "status": "not_collected",
+                          "value": null,
+                          "unit": "frame_per_second",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.video_observed_fps",
+                            "version": null
+                          },
+                          "precision_digits": 1,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:04.300Z",
+                            "ended_at": "2026-01-01T00:00:05.100Z"
+                          },
+                          "reason": {
+                            "code": "window_closed"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_retry_2_13",
+                          "metric_id": "video.dropped_frames",
+                          "definition_version": "1.0.0",
+                          "status": "not_collected",
+                          "value": null,
+                          "unit": "count",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.video_dropped_frames",
+                            "version": null
+                          },
+                          "precision_digits": 0,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:04.300Z",
+                            "ended_at": "2026-01-01T00:00:05.100Z"
+                          },
+                          "reason": {
+                            "code": "window_closed"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_retry_2_14",
+                          "metric_id": "video.decoded_frames",
+                          "definition_version": "1.0.0",
+                          "status": "not_collected",
+                          "value": null,
+                          "unit": "count",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.video_decoded_frames",
+                            "version": null
+                          },
+                          "precision_digits": 0,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:04.300Z",
+                            "ended_at": "2026-01-01T00:00:05.100Z"
+                          },
+                          "reason": {
+                            "code": "window_closed"
+                          }
+                        },
+                        {
+                          "sample_id": "smp_video_quick_retry_2_15",
+                          "metric_id": "video.duration_ms",
+                          "definition_version": "1.0.0",
+                          "status": "not_collected",
+                          "value": null,
+                          "unit": "ms",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.video_duration_ms",
+                            "version": null
+                          },
+                          "precision_digits": 1,
+                          "observed_window": {
+                            "started_at": "2026-01-01T00:00:04.300Z",
+                            "ended_at": "2026-01-01T00:00:05.100Z"
+                          },
+                          "reason": {
+                            "code": "window_closed"
+                          }
+                        }
+                      ],
+                      "artifacts": [
+                        {
+                          "artifact_id": "art_video_quick_shot",
+                          "kind": "screenshot",
+                          "created_at": "2026-01-01T00:00:05.100Z",
+                          "captured_window": {
+                            "started_at": "2026-01-01T00:00:04.300Z",
+                            "ended_at": "2026-01-01T00:00:05.100Z"
+                          },
+                          "visibility": "user",
+                          "media_type": "image/png",
+                          "storage_key": "screenshots/art_video_quick_shot.png",
+                          "size_bytes": 2048,
+                          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                          "requests": null
+                        },
+                        {
+                          "artifact_id": "art_video_quick_requests",
+                          "kind": "request_summary",
+                          "created_at": "2026-01-01T00:00:05.100Z",
+                          "captured_window": {
+                            "started_at": "2026-01-01T00:00:04.300Z",
+                            "ended_at": "2026-01-01T00:00:05.100Z"
+                          },
+                          "visibility": "restricted",
+                          "media_type": null,
+                          "storage_key": null,
+                          "size_bytes": null,
+                          "sha256": null,
+                          "requests": [
+                            {
+                              "request_id": "req-main",
+                              "status": 200,
+                              "bytes": 4096,
+                              "duration_ms": 321.5,
+                              "resource_type": "media"
+                            }
+                          ]
+                        }
+                      ],
+                      "events": [
+                        {
+                          "at_ms": 0,
+                          "kind": "navigate_start",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.timeline",
+                            "version": null
+                          },
+                          "detail": null,
+                          "metric_ids": []
+                        },
+                        {
+                          "at_ms": 120,
+                          "kind": "player_ready",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.timeline",
+                            "version": null
+                          },
+                          "detail": null,
+                          "metric_ids": []
+                        },
+                        {
+                          "at_ms": 512.3,
+                          "kind": "first_frame",
+                          "source": {
+                            "kind": "player",
+                            "name": "probe.timeline",
+                            "version": null
+                          },
+                          "detail": null,
+                          "metric_ids": [
+                            "video.startup_ms"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schema": "urn:netpulse:contract:api:2.0.0#/$defs/PlanDetailResponse",
+      "value": {
+        "request_id": "req_contract",
+        "data": {
+          "plan": {
+            "plan_id": "pln_contract",
+            "name": "每日音视频",
+            "enabled": true,
+            "schedule": {
+              "cron": "0 8 * * *",
+              "timezone": "Asia/Shanghai"
+            },
+            "created_at": "2026-01-01T00:00:00.000Z",
+            "updated_at": "2026-01-01T00:00:00.000Z"
+          },
+          "items": [
+            {
+              "plan_item_id": "pit_contract",
+              "task_type": "video",
+              "mode": "quick",
+              "target": "https://video.example.test/watch/42",
+              "repeat_count": 1,
+              "max_attempts": 2,
+              "metric_ids": [
+                "video.dns_ms",
+                "video.tcp_ms",
+                "video.http_status",
+                "video.startup_ms",
+                "video.media_payload_bytes",
+                "video.manifest_bytes",
+                "video.segment_count"
+              ],
+              "order_index": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schema": "urn:netpulse:contract:api:2.0.0#/$defs/PlanRunPageResponse",
+      "value": {
+        "request_id": "req_contract",
+        "data": {
+          "items": [
+            {
+              "plan_run_id": "run_contract",
+              "plan_id": "pln_contract",
+              "trigger": "manual",
+              "status": "completed",
+              "scheduled_at": null,
+              "started_at": "2026-01-01T00:00:00.000Z",
+              "finished_at": "2026-01-01T00:00:07.000Z",
+              "created_at": "2026-01-01T00:00:00.000Z",
+              "task_ids": [
+                "tsk_video_quick"
+              ]
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1
+        }
+      }
+    },
+    {
+      "schema": "urn:netpulse:contract:api:2.0.0#/$defs/OverviewResponse",
+      "value": {
+        "request_id": "req_contract",
+        "data": {
+          "generated_at": "2026-01-01T01:01:00.000Z",
+          "query": {
+            "from": "2026-01-01T00:00:00.000Z",
+            "to": "2026-01-01T01:00:00.000Z",
+            "timezone": "Asia/Shanghai",
+            "granularity": "total",
+            "dimensions": [
+              "target",
+              "task_type",
+              "mode",
+              "platform"
+            ],
+            "metrics": [
+              {
+                "metric_id": "website.response_status",
+                "aggregation": "success_ratio"
+              },
+              {
+                "metric_id": "website.lcp_ms",
+                "aggregation": "mean"
+              },
+              {
+                "metric_id": "video.http_status",
+                "aggregation": "success_ratio"
+              },
+              {
+                "metric_id": "video.startup_ms",
+                "aggregation": "mean"
+              },
+              {
+                "metric_id": "video.manifest_bytes",
+                "aggregation": "sum"
+              }
+            ],
+            "filters": {},
+            "comparison": "previous_period",
+            "anomaly_rule": {
+              "minimum_denominator": 2,
+              "relative_change_threshold": 0.2
+            }
+          },
+          "series": [
+            {
+              "bucket_start": null,
+              "dimensions": {
+                "task_type": "video",
+                "mode": "full",
+                "target": "https://drm.example.test/watch/7",
+                "platform": "unknown"
+              },
+              "aggregates": [
+                {
+                  "metric_id": "video.http_status",
+                  "definition_version": "1.0.0",
+                  "unit": "ratio",
+                  "aggregation": "success_ratio",
+                  "value": 1.0,
+                  "numerator": 1,
+                  "denominator": 1,
+                  "status": "observed",
+                  "counts": {
+                    "observed": 1,
+                    "nullable": 0,
+                    "not_collected": 0,
+                    "unsupported": 0,
+                    "collection_failed": 0,
+                    "blocked": 0
+                  }
+                },
+                {
+                  "metric_id": "video.startup_ms",
+                  "definition_version": "1.0.0",
+                  "unit": "ms",
+                  "aggregation": "mean",
+                  "value": null,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "status": "blocked",
+                  "counts": {
+                    "observed": 0,
+                    "nullable": 0,
+                    "not_collected": 0,
+                    "unsupported": 0,
+                    "collection_failed": 0,
+                    "blocked": 1
+                  }
+                },
+                {
+                  "metric_id": "video.manifest_bytes",
+                  "definition_version": "1.0.0",
+                  "unit": "byte",
+                  "aggregation": "sum",
+                  "value": 128.0,
+                  "numerator": 128.0,
+                  "denominator": 1,
+                  "status": "observed",
+                  "counts": {
+                    "observed": 1,
+                    "nullable": 0,
+                    "not_collected": 0,
+                    "unsupported": 0,
+                    "collection_failed": 0,
+                    "blocked": 0
+                  }
+                }
+              ],
+              "completeness": {
+                "numerator": 0,
+                "denominator": 1,
+                "rate": 0.0
+              },
+              "playback": {
+                "played": 0,
+                "failed": 0,
+                "blocked": 1,
+                "not_started": 0,
+                "denominator": 0,
+                "rate": null
+              },
+              "execution": {
+                "planned": 1,
+                "not_started": 0,
+                "running": 0,
+                "completed": 1,
+                "failed": 0,
+                "cancelled": 0
+              }
+            },
+            {
+              "bucket_start": null,
+              "dimensions": {
+                "task_type": "video",
+                "mode": "quick",
+                "target": "https://video.example.test/watch/42",
+                "platform": "generic"
+              },
+              "aggregates": [
+                {
+                  "metric_id": "video.http_status",
+                  "definition_version": "1.0.0",
+                  "unit": "ratio",
+                  "aggregation": "success_ratio",
+                  "value": 1.0,
+                  "numerator": 1,
+                  "denominator": 1,
+                  "status": "observed",
+                  "counts": {
+                    "observed": 1,
+                    "nullable": 0,
+                    "not_collected": 0,
+                    "unsupported": 0,
+                    "collection_failed": 0,
+                    "blocked": 0
+                  }
+                },
+                {
+                  "metric_id": "video.startup_ms",
+                  "definition_version": "1.0.0",
+                  "unit": "ms",
+                  "aggregation": "mean",
+                  "value": 512.3,
+                  "numerator": 512.3,
+                  "denominator": 1,
+                  "status": "observed",
+                  "counts": {
+                    "observed": 1,
+                    "nullable": 0,
+                    "not_collected": 0,
+                    "unsupported": 0,
+                    "collection_failed": 0,
+                    "blocked": 0
+                  }
+                },
+                {
+                  "metric_id": "video.manifest_bytes",
+                  "definition_version": "1.0.0",
+                  "unit": "byte",
+                  "aggregation": "sum",
+                  "value": 0.0,
+                  "numerator": 0.0,
+                  "denominator": 1,
+                  "status": "observed",
+                  "counts": {
+                    "observed": 1,
+                    "nullable": 0,
+                    "not_collected": 0,
+                    "unsupported": 0,
+                    "collection_failed": 0,
+                    "blocked": 0
+                  }
+                }
+              ],
+              "completeness": {
+                "numerator": 1,
+                "denominator": 1,
+                "rate": 1.0
+              },
+              "playback": {
+                "played": 1,
+                "failed": 0,
+                "blocked": 0,
+                "not_started": 0,
+                "denominator": 1,
+                "rate": 1.0
+              },
+              "execution": {
+                "planned": 1,
+                "not_started": 0,
+                "running": 0,
+                "completed": 1,
+                "failed": 0,
+                "cancelled": 0
+              }
+            },
+            {
+              "bucket_start": null,
+              "dimensions": {
+                "task_type": "website",
+                "mode": "full",
+                "target": "https://secure.example.test/account",
+                "platform": null
+              },
+              "aggregates": [
+                {
+                  "metric_id": "website.response_status",
+                  "definition_version": "1.0.0",
+                  "unit": "ratio",
+                  "aggregation": "success_ratio",
+                  "value": 1.0,
+                  "numerator": 1,
+                  "denominator": 1,
+                  "status": "observed",
+                  "counts": {
+                    "observed": 1,
+                    "nullable": 0,
+                    "not_collected": 0,
+                    "unsupported": 0,
+                    "collection_failed": 0,
+                    "blocked": 0
+                  }
+                },
+                {
+                  "metric_id": "website.lcp_ms",
+                  "definition_version": "1.0.0",
+                  "unit": "ms",
+                  "aggregation": "mean",
+                  "value": null,
+                  "numerator": 0,
+                  "denominator": 0,
+                  "status": "blocked",
+                  "counts": {
+                    "observed": 0,
+                    "nullable": 0,
+                    "not_collected": 0,
+                    "unsupported": 0,
+                    "collection_failed": 0,
+                    "blocked": 1
+                  }
+                }
+              ],
+              "completeness": {
+                "numerator": 0,
+                "denominator": 1,
+                "rate": 0.0
+              },
+              "playback": null,
+              "execution": {
+                "planned": 1,
+                "not_started": 0,
+                "running": 0,
+                "completed": 1,
+                "failed": 0,
+                "cancelled": 0
+              }
+            },
+            {
+              "bucket_start": null,
+              "dimensions": {
+                "task_type": "website",
+                "mode": "quick",
+                "target": "http://example.test/cache",
+                "platform": null
+              },
+              "aggregates": [
+                {
+                  "metric_id": "website.response_status",
+                  "definition_version": "1.0.0",
+                  "unit": "ratio",
+                  "aggregation": "success_ratio",
+                  "value": 1.0,
+                  "numerator": 1,
+                  "denominator": 1,
+                  "status": "observed",
+                  "counts": {
+                    "observed": 1,
+                    "nullable": 0,
+                    "not_collected": 0,
+                    "unsupported": 0,
+                    "collection_failed": 0,
+                    "blocked": 0
+                  }
+                },
+                {
+                  "metric_id": "website.lcp_ms",
+                  "definition_version": "1.0.0",
+                  "unit": "ms",
+                  "aggregation": "mean",
+                  "value": 88.9,
+                  "numerator": 88.9,
+                  "denominator": 1,
+                  "status": "observed",
+                  "counts": {
+                    "observed": 1,
+                    "nullable": 0,
+                    "not_collected": 0,
+                    "unsupported": 0,
+                    "collection_failed": 0,
+                    "blocked": 0
+                  }
+                }
+              ],
+              "completeness": {
+                "numerator": 1,
+                "denominator": 2,
+                "rate": 0.5
+              },
+              "playback": null,
+              "execution": {
+                "planned": 2,
+                "not_started": 0,
+                "running": 0,
+                "completed": 1,
+                "failed": 0,
+                "cancelled": 1
+              }
+            }
+          ],
+          "comparison": {
+            "from": "2025-12-31T23:00:00.000Z",
+            "to": "2026-01-01T00:00:00.000Z",
+            "series": []
+          },
+          "anomalies": [
+            {
+              "kind": "blocked",
+              "metric_id": "video.startup_ms",
+              "bucket_start": null,
+              "dimensions": {
+                "task_type": "video",
+                "mode": "full",
+                "target": "https://drm.example.test/watch/7",
+                "platform": "unknown"
+              },
+              "baseline": null,
+              "current": null,
+              "evidence": [
+                {
+                  "task_id": "tsk_video_full",
+                  "item_id": "itm_video_full_1",
+                  "attempt_id": "att_video_full_1_1",
+                  "sample_id": "smp_video_full_1_3"
+                }
+              ]
+            },
+            {
+              "kind": "no_data",
+              "metric_id": null,
+              "bucket_start": null,
+              "dimensions": {
+                "task_type": "video",
+                "mode": "full",
+                "target": "https://drm.example.test/watch/7",
+                "platform": "unknown"
+              },
+              "baseline": null,
+              "current": null,
+              "evidence": [
+                {
+                  "task_id": "tsk_video_full",
+                  "item_id": "itm_video_full_1",
+                  "attempt_id": "att_video_full_1_1",
+                  "sample_id": null
+                }
+              ]
+            },
+            {
+              "kind": "blocked",
+              "metric_id": "website.lcp_ms",
+              "bucket_start": null,
+              "dimensions": {
+                "task_type": "website",
+                "mode": "full",
+                "target": "https://secure.example.test/account",
+                "platform": null
+              },
+              "baseline": null,
+              "current": null,
+              "evidence": [
+                {
+                  "task_id": "tsk_web_full",
+                  "item_id": "itm_web_full_1",
+                  "attempt_id": "att_web_full_1_1",
+                  "sample_id": "smp_web_full_1_9"
+                }
+              ]
+            },
+            {
+              "kind": "no_data",
+              "metric_id": null,
+              "bucket_start": null,
+              "dimensions": {
+                "task_type": "website",
+                "mode": "full",
+                "target": "https://secure.example.test/account",
+                "platform": null
+              },
+              "baseline": null,
+              "current": null,
+              "evidence": [
+                {
+                  "task_id": "tsk_web_full",
+                  "item_id": "itm_web_full_1",
+                  "attempt_id": "att_web_full_1_1",
+                  "sample_id": null
+                }
+              ]
+            },
+            {
+              "kind": "no_data",
+              "metric_id": null,
+              "bucket_start": null,
+              "dimensions": {
+                "task_type": "website",
+                "mode": "quick",
+                "target": "http://example.test/cache",
+                "platform": null
+              },
+              "baseline": null,
+              "current": null,
+              "evidence": [
+                {
+                  "task_id": "tsk_web_quick",
+                  "item_id": "itm_web_quick_2",
+                  "attempt_id": "att_web_quick_2_1",
+                  "sample_id": null
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schema": "urn:netpulse:contract:api:2.0.0#/$defs/EventsResponse",
+      "value": {
+        "request_id": "req_contract",
+        "data": {
+          "events": [
+            {
+              "sequence": 7,
+              "occurred_at": "2026-01-01T00:00:06.000Z",
+              "type": "task.finished",
+              "task_id": "tsk_video_quick",
+              "plan_id": null,
+              "plan_run_id": null,
+              "item_id": null,
+              "attempt_id": null,
+              "sample_id": null,
+              "payload": {
+                "status": "completed",
+                "error_code": null
+              }
+            }
+          ],
+          "next_cursor": "cur_7",
+          "has_more": false
+        }
+      }
+    },
+    {
+      "schema": "urn:netpulse:contract:api:2.0.0#/$defs/MetricsResponse",
+      "value": {
+        "request_id": "req_contract",
+        "data": {
+          "catalog_version": "1.0.0",
+          "modes": [
+            {
+              "mode": "website.quick",
+              "metric_ids": [
+                "website.dns_ms",
+                "website.tcp_ms",
+                "website.tls_ms",
+                "website.response_status",
+                "website.ttfb_ms",
+                "website.transfer_bytes",
+                "website.dom_content_loaded_ms",
+                "website.load_ms",
+                "website.fcp_ms",
+                "website.lcp_ms",
+                "website.cls"
+              ],
+              "deferred_metric_ids": [],
+              "window": {
+                "start_event": "navigation_start",
+                "stop_event": "navigation_settled",
+                "stop_delay_ms": 0,
+                "effective_play_ms": null,
+                "max_wall_ms": 15000,
+                "max_bytes": null,
+                "max_samples": null
+              }
+            },
+            {
+              "mode": "website.full",
+              "metric_ids": [
+                "website.dns_ms",
+                "website.tcp_ms",
+                "website.tls_ms",
+                "website.response_status",
+                "website.ttfb_ms",
+                "website.transfer_bytes",
+                "website.dom_content_loaded_ms",
+                "website.load_ms",
+                "website.fcp_ms",
+                "website.lcp_ms",
+                "website.cls",
+                "website.long_task_count",
+                "website.long_task_total_ms",
+                "website.resource_count",
+                "website.failed_resource_count"
+              ],
+              "deferred_metric_ids": [],
+              "window": {
+                "start_event": "navigation_start",
+                "stop_event": "navigation_observers_settled",
+                "stop_delay_ms": 1000,
+                "effective_play_ms": null,
+                "max_wall_ms": 30000,
+                "max_bytes": null,
+                "max_samples": null
+              }
+            },
+            {
+              "mode": "video.quick",
+              "metric_ids": [
+                "video.dns_ms",
+                "video.tcp_ms",
+                "video.http_status",
+                "video.startup_ms",
+                "video.media_payload_bytes",
+                "video.manifest_bytes",
+                "video.segment_count"
+              ],
+              "deferred_metric_ids": [
+                "video.download_rate_bytes_per_second",
+                "video.rebuffer_count",
+                "video.rebuffer_ms",
+                "video.active_play_ms",
+                "video.rebuffer_ratio",
+                "video.observed_fps",
+                "video.dropped_frames",
+                "video.decoded_frames",
+                "video.duration_ms"
+              ],
+              "window": {
+                "start_event": "play_request",
+                "stop_event": "first_frame_or_ended",
+                "stop_delay_ms": 0,
+                "effective_play_ms": null,
+                "max_wall_ms": null,
+                "max_bytes": null,
+                "max_samples": null
+              }
+            },
+            {
+              "mode": "video.full",
+              "metric_ids": [
+                "video.dns_ms",
+                "video.tcp_ms",
+                "video.http_status",
+                "video.startup_ms",
+                "video.media_payload_bytes",
+                "video.manifest_bytes",
+                "video.segment_count",
+                "video.download_rate_bytes_per_second",
+                "video.rebuffer_count",
+                "video.rebuffer_ms",
+                "video.active_play_ms",
+                "video.rebuffer_ratio",
+                "video.observed_fps",
+                "video.dropped_frames",
+                "video.decoded_frames",
+                "video.duration_ms",
+                "video.width_px",
+                "video.height_px",
+                "video.declared_bitrate_bytes_per_second"
+              ],
+              "deferred_metric_ids": [],
+              "window": {
+                "start_event": "play_request",
+                "stop_event": "playback_target_or_ended",
+                "stop_delay_ms": 0,
+                "effective_play_ms": 60000,
+                "max_wall_ms": 90000,
+                "max_bytes": null,
+                "max_samples": null
+              }
+            },
+            {
+              "mode": "download.quick",
+              "metric_ids": [
+                "download.dns_ms",
+                "download.tcp_ms",
+                "download.tls_ms",
+                "download.response_status",
+                "download.ttfb_ms",
+                "download.transfer_bytes",
+                "download.duration_ms",
+                "download.rate_bytes_per_second",
+                "download.peak_rate_bytes_per_second"
+              ],
+              "deferred_metric_ids": [],
+              "window": {
+                "start_event": "download_start",
+                "stop_event": "byte_budget_or_complete",
+                "stop_delay_ms": 0,
+                "effective_play_ms": null,
+                "max_wall_ms": 30000,
+                "max_bytes": 1048576,
+                "max_samples": null
+              }
+            },
+            {
+              "mode": "download.full",
+              "metric_ids": [
+                "download.dns_ms",
+                "download.tcp_ms",
+                "download.tls_ms",
+                "download.response_status",
+                "download.ttfb_ms",
+                "download.transfer_bytes",
+                "download.duration_ms",
+                "download.rate_bytes_per_second",
+                "download.peak_rate_bytes_per_second"
+              ],
+              "deferred_metric_ids": [],
+              "window": {
+                "start_event": "download_start",
+                "stop_event": "byte_budget_or_complete",
+                "stop_delay_ms": 0,
+                "effective_play_ms": null,
+                "max_wall_ms": 60000,
+                "max_bytes": null,
+                "max_samples": null
+              }
+            },
+            {
+              "mode": "ping.quick",
+              "metric_ids": [
+                "ping.packet_loss_ratio",
+                "ping.rtt_mean_ms",
+                "ping.rtt_min_ms",
+                "ping.rtt_max_ms",
+                "ping.rtt_jitter_ms"
+              ],
+              "deferred_metric_ids": [],
+              "window": {
+                "start_event": "ping_start",
+                "stop_event": "sample_budget_or_complete",
+                "stop_delay_ms": 0,
+                "effective_play_ms": null,
+                "max_wall_ms": 15000,
+                "max_bytes": null,
+                "max_samples": 20
+              }
+            },
+            {
+              "mode": "ping.full",
+              "metric_ids": [
+                "ping.packet_loss_ratio",
+                "ping.rtt_mean_ms",
+                "ping.rtt_min_ms",
+                "ping.rtt_max_ms",
+                "ping.rtt_jitter_ms"
+              ],
+              "deferred_metric_ids": [],
+              "window": {
+                "start_event": "ping_start",
+                "stop_event": "sample_budget_or_complete",
+                "stop_delay_ms": 0,
+                "effective_play_ms": null,
+                "max_wall_ms": 60000,
+                "max_bytes": null,
+                "max_samples": 100
+              }
+            }
+          ],
+          "metrics": [
+            {
+              "metric_id": "website.dns_ms",
+              "version": "1.0.0",
+              "label": "主文档 DNS 耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "browser",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "website.quick",
+                "website.full"
+              ]
+            },
+            {
+              "metric_id": "website.tcp_ms",
+              "version": "1.0.0",
+              "label": "主文档 TCP 连接耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "browser",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "website.quick",
+                "website.full"
+              ]
+            },
+            {
+              "metric_id": "website.tls_ms",
+              "version": "1.0.0",
+              "label": "主文档 TLS 握手耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "browser",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "website.quick",
+                "website.full"
+              ]
+            },
+            {
+              "metric_id": "website.response_status",
+              "version": "1.0.0",
+              "label": "主文档 HTTP 状态码",
+              "value_type": "integer",
+              "unit": "status_code",
+              "precision_digits": 0,
+              "nullable": false,
+              "minimum": 100,
+              "maximum": 599,
+              "source_kind": "browser",
+              "aggregations": [
+                "min",
+                "max",
+                "success_ratio"
+              ],
+              "success_when": {
+                "operator": "between",
+                "lower": 200,
+                "upper": 399
+              },
+              "modes": [
+                "website.quick",
+                "website.full"
+              ]
+            },
+            {
+              "metric_id": "website.ttfb_ms",
+              "version": "1.0.0",
+              "label": "主文档首字节耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "browser",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "website.quick",
+                "website.full"
+              ]
+            },
+            {
+              "metric_id": "website.transfer_bytes",
+              "version": "1.0.0",
+              "label": "主文档传输字节",
+              "value_type": "integer",
+              "unit": "byte",
+              "precision_digits": 0,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "browser",
+              "aggregations": [
+                "mean",
+                "sum"
+              ],
+              "success_when": {
+                "operator": "between",
+                "lower": 0,
+                "upper": 999999999999
+              },
+              "modes": [
+                "website.quick",
+                "website.full"
+              ]
+            },
+            {
+              "metric_id": "website.dom_content_loaded_ms",
+              "version": "1.0.0",
+              "label": "DOMContentLoaded 耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "browser",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "website.quick",
+                "website.full"
+              ]
+            },
+            {
+              "metric_id": "website.load_ms",
+              "version": "1.0.0",
+              "label": "主文档 load 耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "browser",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "website.quick",
+                "website.full"
+              ]
+            },
+            {
+              "metric_id": "website.fcp_ms",
+              "version": "1.0.0",
+              "label": "First Contentful Paint",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "browser",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "website.quick",
+                "website.full"
+              ]
+            },
+            {
+              "metric_id": "website.lcp_ms",
+              "version": "1.0.0",
+              "label": "Largest Contentful Paint",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "browser",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "website.quick",
+                "website.full"
+              ]
+            },
+            {
+              "metric_id": "website.cls",
+              "version": "1.0.0",
+              "label": "累计布局偏移",
+              "value_type": "number",
+              "unit": "score",
+              "precision_digits": 4,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "browser",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "website.quick",
+                "website.full"
+              ]
+            },
+            {
+              "metric_id": "website.long_task_count",
+              "version": "1.0.0",
+              "label": "长任务数量",
+              "value_type": "integer",
+              "unit": "count",
+              "precision_digits": 0,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "browser",
+              "aggregations": [
+                "mean",
+                "sum"
+              ],
+              "modes": [
+                "website.full"
+              ]
+            },
+            {
+              "metric_id": "website.long_task_total_ms",
+              "version": "1.0.0",
+              "label": "长任务总耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "browser",
+              "aggregations": [
+                "mean",
+                "sum",
+                "max"
+              ],
+              "modes": [
+                "website.full"
+              ]
+            },
+            {
+              "metric_id": "website.resource_count",
+              "version": "1.0.0",
+              "label": "已关联资源数量",
+              "value_type": "integer",
+              "unit": "count",
+              "precision_digits": 0,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "network",
+              "aggregations": [
+                "mean",
+                "sum"
+              ],
+              "modes": [
+                "website.full"
+              ]
+            },
+            {
+              "metric_id": "website.failed_resource_count",
+              "version": "1.0.0",
+              "label": "失败资源数量",
+              "value_type": "integer",
+              "unit": "count",
+              "precision_digits": 0,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "network",
+              "aggregations": [
+                "mean",
+                "sum"
+              ],
+              "modes": [
+                "website.full"
+              ]
+            },
+            {
+              "metric_id": "video.dns_ms",
+              "version": "1.0.0",
+              "label": "主内容 DNS 耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "network",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "video.quick",
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.tcp_ms",
+              "version": "1.0.0",
+              "label": "主内容 TCP 连接耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "network",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "video.quick",
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.http_status",
+              "version": "1.0.0",
+              "label": "主内容 HTTP 状态码",
+              "value_type": "integer",
+              "unit": "status_code",
+              "precision_digits": 0,
+              "nullable": false,
+              "minimum": 100,
+              "maximum": 599,
+              "source_kind": "network",
+              "aggregations": [
+                "min",
+                "max",
+                "success_ratio"
+              ],
+              "success_when": {
+                "operator": "between",
+                "lower": 200,
+                "upper": 399
+              },
+              "modes": [
+                "video.quick",
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.startup_ms",
+              "version": "1.0.0",
+              "label": "播放启动耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "player",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "video.quick",
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.media_payload_bytes",
+              "version": "1.0.0",
+              "label": "主内容媒体载荷字节",
+              "value_type": "integer",
+              "unit": "byte",
+              "precision_digits": 0,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "network",
+              "aggregations": [
+                "mean",
+                "sum"
+              ],
+              "modes": [
+                "video.quick",
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.manifest_bytes",
+              "version": "1.0.0",
+              "label": "媒体清单字节",
+              "value_type": "integer",
+              "unit": "byte",
+              "precision_digits": 0,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "network",
+              "aggregations": [
+                "mean",
+                "sum"
+              ],
+              "modes": [
+                "video.quick",
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.segment_count",
+              "version": "1.0.0",
+              "label": "主内容媒体响应数量",
+              "value_type": "integer",
+              "unit": "count",
+              "precision_digits": 0,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "network",
+              "aggregations": [
+                "mean",
+                "sum"
+              ],
+              "modes": [
+                "video.quick",
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.download_rate_bytes_per_second",
+              "version": "1.0.0",
+              "label": "媒体载荷速率",
+              "value_type": "number",
+              "unit": "byte_per_second",
+              "precision_digits": 0,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "derived",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.rebuffer_count",
+              "version": "1.0.0",
+              "label": "首帧后重缓冲次数",
+              "value_type": "integer",
+              "unit": "count",
+              "precision_digits": 0,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "player",
+              "aggregations": [
+                "mean",
+                "sum"
+              ],
+              "modes": [
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.rebuffer_ms",
+              "version": "1.0.0",
+              "label": "首帧后重缓冲耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "player",
+              "aggregations": [
+                "mean",
+                "sum",
+                "max"
+              ],
+              "modes": [
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.active_play_ms",
+              "version": "1.0.0",
+              "label": "有效播放时长",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "player",
+              "aggregations": [
+                "mean",
+                "sum"
+              ],
+              "modes": [
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.rebuffer_ratio",
+              "version": "1.0.0",
+              "label": "重缓冲占比",
+              "value_type": "number",
+              "unit": "ratio",
+              "precision_digits": 4,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": 1,
+              "source_kind": "derived",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.observed_fps",
+              "version": "1.0.0",
+              "label": "呈现帧率",
+              "value_type": "number",
+              "unit": "frame_per_second",
+              "precision_digits": 1,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "player",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.dropped_frames",
+              "version": "1.0.0",
+              "label": "丢弃视频帧",
+              "value_type": "integer",
+              "unit": "count",
+              "precision_digits": 0,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "player",
+              "aggregations": [
+                "mean",
+                "sum"
+              ],
+              "modes": [
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.decoded_frames",
+              "version": "1.0.0",
+              "label": "已解码视频帧",
+              "value_type": "integer",
+              "unit": "count",
+              "precision_digits": 0,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "player",
+              "aggregations": [
+                "mean",
+                "sum"
+              ],
+              "modes": [
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.duration_ms",
+              "version": "1.0.0",
+              "label": "媒体总时长",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "player",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.width_px",
+              "version": "1.0.0",
+              "label": "实际视频宽度",
+              "value_type": "number",
+              "unit": "px",
+              "precision_digits": 0,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "player",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.height_px",
+              "version": "1.0.0",
+              "label": "实际视频高度",
+              "value_type": "number",
+              "unit": "px",
+              "precision_digits": 0,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "player",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "video.declared_bitrate_bytes_per_second",
+              "version": "1.0.0",
+              "label": "声明码率",
+              "value_type": "number",
+              "unit": "byte_per_second",
+              "precision_digits": 0,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "network",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "video.full"
+              ]
+            },
+            {
+              "metric_id": "download.dns_ms",
+              "version": "1.0.0",
+              "label": "下载 DNS 耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "dns",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "download.quick",
+                "download.full"
+              ]
+            },
+            {
+              "metric_id": "download.tcp_ms",
+              "version": "1.0.0",
+              "label": "下载 TCP 连接耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "http",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "download.quick",
+                "download.full"
+              ]
+            },
+            {
+              "metric_id": "download.tls_ms",
+              "version": "1.0.0",
+              "label": "下载 TLS 握手耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "http",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "download.quick",
+                "download.full"
+              ]
+            },
+            {
+              "metric_id": "download.response_status",
+              "version": "1.0.0",
+              "label": "下载 HTTP 状态码",
+              "value_type": "integer",
+              "unit": "status_code",
+              "precision_digits": 0,
+              "nullable": false,
+              "minimum": 100,
+              "maximum": 599,
+              "source_kind": "http",
+              "aggregations": [
+                "min",
+                "max",
+                "success_ratio"
+              ],
+              "success_when": {
+                "operator": "between",
+                "lower": 200,
+                "upper": 399
+              },
+              "modes": [
+                "download.quick",
+                "download.full"
+              ]
+            },
+            {
+              "metric_id": "download.ttfb_ms",
+              "version": "1.0.0",
+              "label": "下载首字节耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": true,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "http",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "download.quick",
+                "download.full"
+              ]
+            },
+            {
+              "metric_id": "download.transfer_bytes",
+              "version": "1.0.0",
+              "label": "下载实收字节",
+              "value_type": "integer",
+              "unit": "byte",
+              "precision_digits": 0,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "http",
+              "aggregations": [
+                "mean",
+                "sum"
+              ],
+              "modes": [
+                "download.quick",
+                "download.full"
+              ]
+            },
+            {
+              "metric_id": "download.duration_ms",
+              "version": "1.0.0",
+              "label": "下载耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "http",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "download.quick",
+                "download.full"
+              ]
+            },
+            {
+              "metric_id": "download.rate_bytes_per_second",
+              "version": "1.0.0",
+              "label": "下载平均速率",
+              "value_type": "number",
+              "unit": "byte_per_second",
+              "precision_digits": 0,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "derived",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "download.quick",
+                "download.full"
+              ]
+            },
+            {
+              "metric_id": "download.peak_rate_bytes_per_second",
+              "version": "1.0.0",
+              "label": "下载峰值速率",
+              "value_type": "number",
+              "unit": "byte_per_second",
+              "precision_digits": 0,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "derived",
+              "aggregations": [
+                "mean",
+                "max"
+              ],
+              "modes": [
+                "download.quick",
+                "download.full"
+              ]
+            },
+            {
+              "metric_id": "ping.packet_loss_ratio",
+              "version": "1.0.0",
+              "label": "ICMP 丢包率",
+              "value_type": "number",
+              "unit": "ratio",
+              "precision_digits": 4,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": 1,
+              "source_kind": "import",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "ping.quick",
+                "ping.full"
+              ]
+            },
+            {
+              "metric_id": "ping.rtt_mean_ms",
+              "version": "1.0.0",
+              "label": "平均往返耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "import",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "ping.quick",
+                "ping.full"
+              ]
+            },
+            {
+              "metric_id": "ping.rtt_min_ms",
+              "version": "1.0.0",
+              "label": "最小往返耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "import",
+              "aggregations": [
+                "mean",
+                "min"
+              ],
+              "modes": [
+                "ping.quick",
+                "ping.full"
+              ]
+            },
+            {
+              "metric_id": "ping.rtt_max_ms",
+              "version": "1.0.0",
+              "label": "最大往返耗时",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "import",
+              "aggregations": [
+                "mean",
+                "max"
+              ],
+              "modes": [
+                "ping.quick",
+                "ping.full"
+              ]
+            },
+            {
+              "metric_id": "ping.rtt_jitter_ms",
+              "version": "1.0.0",
+              "label": "往返耗时抖动",
+              "value_type": "number",
+              "unit": "ms",
+              "precision_digits": 1,
+              "nullable": false,
+              "minimum": 0,
+              "maximum": null,
+              "source_kind": "import",
+              "aggregations": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "modes": [
+                "ping.quick",
+                "ping.full"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schema": "urn:netpulse:contract:api:2.0.0#/$defs/LegacyResponse",
+      "value": {
+        "request_id": "req_contract",
+        "data": {
+          "legacy_task_id": "old-web",
+          "task_type": "website",
+          "status": "completed",
+          "created_at": "2025-01-01T00:00:00Z",
+          "started_at": "2025-01-01T00:00:01Z",
+          "finished_at": "2025-01-01T00:00:02Z",
+          "config": {
+            "repeat_count": 3
+          },
+          "result": {
+            "kind": "website_result",
+            "rows": [
+              {
+                "id": "old-w-row",
+                "url": "https://legacy.example.test",
+                "load_event_ms": 123.5,
+                "test_count": 3
+              }
+            ]
+          },
+          "logs": [
+            {
+              "level": "info",
+              "message": "old run finished",
+              "created_at": "2025-01-01T00:00:02Z"
+            }
+          ],
+          "read_only": true,
+          "semantics": {
+            "aggregation": "legacy_preaggregated",
+            "repeat_count": 3,
+            "retry_visible": false
+          }
+        }
+      }
+    },
+    {
+      "schema": "urn:netpulse:contract:api:2.0.0#/$defs/ErrorBody",
+      "value": {
+        "request_id": "req_contract",
+        "error": {
+          "code": "conflict",
+          "message": "attempt has already finished",
+          "retryable": false
+        }
+      }
+    }
+  ]
+}

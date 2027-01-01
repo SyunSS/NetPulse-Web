@@ -133,6 +133,8 @@ pub struct VideoBrowserConfig {
 pub struct TaskConfig {
     pub concurrency: usize,
     pub timeout_seconds: u64,
+    #[serde(default)]
+    pub allow_private_targets: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]

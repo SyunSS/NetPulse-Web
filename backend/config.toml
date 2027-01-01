@@ -28,12 +28,15 @@ headless = true
 [task]
 concurrency = 5
 timeout_seconds = 120
+# 仅本地 fixture 测试可设为 true；默认拒绝回环、私网、CGNAT 与保留网段目标。
+allow_private_targets = false
 
 [storage]
 screenshot_dir = "./data/screenshots"
 excel_dir = "./data/excel"
 secure_dir = "./storage"
 
+# 占位 secret 会被启动校验拒绝；缺少 config/config.toml 时由启动流程生成随机值并写回。
 [jwt]
 secret = "netpulse-jwt-secret-change-in-production"
 expiration_hours = 24

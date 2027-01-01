@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:netpulse:contract:metrics:1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["catalog_version", "modes", "metrics"],
+  "properties": {
+    "catalog_version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "modes": {
+      "type": "array",
+      "minItems": 8,
+      "items": {"$ref": "#/$defs/ModePolicy"}
+    },
+    "metrics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/Definition"}
+    }
+  },
+  "$defs": {
+    "Timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "MetricId": {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9_]*)+$"},
+    "DefinitionVersion": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "Unit": {
+      "enum": ["ms", "byte", "count", "ratio", "score", "px", "byte_per_second", "frame_per_second", "status_code"]
+    },
+    "SourceKind": {"enum": ["dns", "tcp", "tls", "http", "browser", "player", "network", "derived", "import"]},
+    "Mode": {"type": "string", "enum": ["website.quick", "website.full", "video.quick", "video.full", "download.quick", "download.full", "ping.quick", "ping.full"]},
+    "Source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "version"],
+      "properties": {
+        "kind": {"$ref": "#/$defs/SourceKind"},
+        "name": {"type": "string", "minLength": 1},
+        "version": {"type": ["string", "null"]}
+      }
+    },
+    "Window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["started_at", "ended_at"],
+      "properties": {
+        "started_at": {"$ref": "#/$defs/Timestamp"},
+        "ended_at": {"$ref": "#/$defs/Timestamp"}
+      }
+    },
+    "Reason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code"],
+      "properties": {
+        "code": {
+          "enum": [
+            "not_applicable", "connect_reused", "no_candidates", "no_paint", "no_observation",
+            "bytes_from_cache", "bytes_unattributed_mse", "bytes_unattributed_blob", "resource_timing_unavailable",
+            "window_closed", "canceled_partial", "canceled", "collector_not_scheduled", "not_reached",
+            "not_exposed", "codec_unsupported", "drm_protected",
+            "timeout", "process_exit", "protocol_error", "decode_error", "storage_error", "engine_not_available", "network_failure",
+            "permission_denied", "auth_required", "anti_bot_blocked", "policy_blocked", "autoplay_blocked", "region_blocked"
+          ]
+        },
+        "message": {"type": "string"}
+      }
+    },
+    "Sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sample_id", "metric_id", "definition_version", "status", "value", "unit", "source", "precision_digits", "observed_window"],
+      "properties": {
+        "sample_id": {"type": "string", "pattern": "^smp_[A-Za-z0-9][A-Za-z0-9_-]*$"},
+        "metric_id": {"$ref": "#/$defs/MetricId"},
+        "definition_version": {"$ref": "#/$defs/DefinitionVersion"},
+        "status": {"enum": ["observed", "nullable", "not_collected", "unsupported", "collection_failed", "blocked"]},
+        "value": {"type": ["number", "null"]},
+        "unit": {"$ref": "#/$defs/Unit"},
+        "source": {"$ref": "#/$defs/Source"},
+        "precision_digits": {"type": "integer", "minimum": 0, "maximum": 6},
+        "observed_window": {"$ref": "#/$defs/Window"},
+        "reason": {"$ref": "#/$defs/Reason"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"const": "observed"}}, "required": ["status"]},
+          "then": {"properties": {"value": {"type": "number"}}, "not": {"required": ["reason"]}}
+        },
+        {
+          "if": {"properties": {"status": {"const": "nullable"}}, "required": ["status"]},
+          "then": {
+            "properties": {"value": {"type": "null"}, "reason": {"$ref": "#/$defs/Reason", "properties": {"code": {"enum": ["not_applicable", "connect_reused", "no_candidates", "no_paint", "no_observation", "bytes_from_cache", "bytes_unattributed_mse", "bytes_unattributed_blob", "resource_timing_unavailable"]}}}},
+            "required": ["reason"]
+          }
+        },
+        {
+          "if": {"properties": {"status": {"const": "not_collected"}}, "required": ["status"]},
+          "then": {
+            "properties": {"value": {"type": "null"}, "reason": {"$ref": "#/$defs/Reason", "properties": {"code": {"enum": ["window_closed", "canceled_partial", "canceled", "collector_not_scheduled", "not_reached"]}}}},
+            "required": ["reason"]
+          }
+        },
+        {
+          "if": {"properties": {"status": {"const": "unsupported"}}, "required": ["status"]},
+          "then": {
+            "properties": {"value": {"type": "null"}, "reason": {"$ref": "#/$defs/Reason", "properties": {"code": {"enum": ["not_exposed", "codec_unsupported", "drm_protected"]}}}},
+            "required": ["reason"]
+          }
+        },
+        {
+          "if": {"properties": {"status": {"const": "collection_failed"}}, "required": ["status"]},
+          "then": {
+            "properties": {"value": {"type": "null"}, "reason": {"$ref": "#/$defs/Reason", "properties": {"code": {"enum": ["timeout", "process_exit", "protocol_error", "decode_error", "storage_error", "engine_not_available", "network_failure"]}}}},
+            "required": ["reason"]
+          }
+        },
+        {
+          "if": {"properties": {"status": {"const": "blocked"}}, "required": ["status"]},
+          "then": {
+            "properties": {"value": {"type": "null"}, "reason": {"$ref": "#/$defs/Reason", "properties": {"code": {"enum": ["permission_denied", "auth_required", "anti_bot_blocked", "policy_blocked", "autoplay_blocked", "region_blocked"]}}}},
+            "required": ["reason"]
+          }
+        }
+      ]
+    },
+    "Definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metric_id", "version", "label", "value_type", "unit", "precision_digits", "nullable",
+        "minimum", "maximum", "source_kind", "aggregations", "modes"
+      ],
+      "properties": {
+        "metric_id": {"$ref": "#/$defs/MetricId"},
+        "version": {"$ref": "#/$defs/DefinitionVersion"},
+        "label": {"type": "string", "minLength": 1},
+        "value_type": {"enum": ["integer", "number"]},
+        "unit": {"$ref": "#/$defs/Unit"},
+        "precision_digits": {"type": "integer", "minimum": 0, "maximum": 6},
+        "nullable": {"type": "boolean"},
+        "minimum": {"type": "number"},
+        "maximum": {"type": ["number", "null"]},
+        "source_kind": {"$ref": "#/$defs/SourceKind"},
+        "aggregations": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"enum": ["mean", "sum", "min", "max", "success_ratio"]}
+        },
+        "success_when": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["operator", "lower", "upper"],
+          "properties": {
+            "operator": {"const": "between"},
+            "lower": {"type": "number"},
+            "upper": {"type": "number"}
+          }
+        },
+        "modes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/Mode"}}
+      }
+    },
+    "ModePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "metric_ids", "deferred_metric_ids", "window"],
+      "properties": {
+        "mode": {"$ref": "#/$defs/Mode"},
+        "metric_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/MetricId"}},
+        "deferred_metric_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/MetricId"}},
+        "window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["start_event", "stop_event", "stop_delay_ms", "effective_play_ms", "max_wall_ms", "max_bytes", "max_samples"],
+          "properties": {
+            "start_event": {"enum": ["navigation_start", "play_request", "download_start", "ping_start"]},
+            "stop_event": {
+              "enum": ["navigation_settled", "navigation_observers_settled", "first_frame_or_ended", "playback_target_or_ended", "byte_budget_or_complete", "sample_budget_or_complete"]
+            },
+            "stop_delay_ms": {"type": ["integer", "null"], "minimum": 0},
+            "effective_play_ms": {"type": ["integer", "null"], "minimum": 1},
+            "max_wall_ms": {"type": ["integer", "null"], "minimum": 1},
+            "max_bytes": {"type": ["integer", "null"], "minimum": 1},
+            "max_samples": {"type": ["integer", "null"], "minimum": 1}
+          }
+        }
+      }
+    }
+  }
+}

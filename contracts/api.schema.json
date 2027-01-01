@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:netpulse:contract:api:2.0.0",
+  "$defs": {
+    "RequestId": {"type": "string", "minLength": 1},
+    "ErrorBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "error"],
+      "properties": {
+        "request_id": {"$ref": "#/$defs/RequestId"},
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message", "retryable"],
+          "properties": {
+            "code": {"enum": ["invalid_request", "not_found", "forbidden", "conflict", "cursor_invalid", "unsupported_mode", "rate_limited", "internal"]},
+            "message": {"type": "string", "minLength": 1},
+            "retryable": {"type": "boolean"}
+          }
+        }
+      }
+    },
+    "TaskDetailResponse": {
+      "type": "object", "additionalProperties": false, "required": ["request_id", "data"],
+      "properties": {"request_id": {"$ref": "#/$defs/RequestId"}, "data": {"$ref": "urn:netpulse:contract:task:1.0.0#/$defs/TaskDetail"}}
+    },
+    "TaskPageResponse": {
+      "type": "object", "additionalProperties": false, "required": ["request_id", "data"],
+      "properties": {"request_id": {"$ref": "#/$defs/RequestId"}, "data": {"$ref": "urn:netpulse:contract:task:1.0.0#/$defs/TaskPage"}}
+    },
+    "ResultSetResponse": {
+      "type": "object", "additionalProperties": false, "required": ["request_id", "data"],
+      "properties": {"request_id": {"$ref": "#/$defs/RequestId"}, "data": {"$ref": "urn:netpulse:contract:result:1.0.0#/$defs/ResultSet"}}
+    },
+    "PlanDetailResponse": {
+      "type": "object", "additionalProperties": false, "required": ["request_id", "data"],
+      "properties": {"request_id": {"$ref": "#/$defs/RequestId"}, "data": {"$ref": "urn:netpulse:contract:task:1.0.0#/$defs/PlanDetail"}}
+    },
+    "PlanPageResponse": {
+      "type": "object", "additionalProperties": false, "required": ["request_id", "data"],
+      "properties": {
+        "request_id": {"$ref": "#/$defs/RequestId"},
+        "data": {
+          "type": "object", "additionalProperties": false, "required": ["items", "page", "page_size", "total"],
+          "properties": {
+            "items": {"type": "array", "items": {"$ref": "urn:netpulse:contract:task:1.0.0#/$defs/PlanDetail"}},
+            "page": {"type": "integer", "minimum": 1},
+            "page_size": {"type": "integer", "minimum": 1, "maximum": 100},
+            "total": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    },
+    "PlanRunResponse": {
+      "type": "object", "additionalProperties": false, "required": ["request_id", "data"],
+      "properties": {"request_id": {"$ref": "#/$defs/RequestId"}, "data": {"$ref": "urn:netpulse:contract:task:1.0.0#/$defs/PlanRunDetail"}}
+    },
+    "PlanRunPageResponse": {
+      "type": "object", "additionalProperties": false, "required": ["request_id", "data"],
+      "properties": {
+        "request_id": {"$ref": "#/$defs/RequestId"},
+        "data": {
+          "type": "object", "additionalProperties": false, "required": ["items", "page", "page_size", "total"],
+          "properties": {
+            "items": {"type": "array", "items": {"$ref": "urn:netpulse:contract:task:1.0.0#/$defs/PlanRun"}},
+            "page": {"type": "integer", "minimum": 1},
+            "page_size": {"type": "integer", "minimum": 1, "maximum": 100},
+            "total": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    },
+    "OverviewResponse": {
+      "type": "object", "additionalProperties": false, "required": ["request_id", "data"],
+      "properties": {"request_id": {"$ref": "#/$defs/RequestId"}, "data": {"$ref": "urn:netpulse:contract:overview:1.0.0#/$defs/Overview"}}
+    },
+    "EventsResponse": {
+      "type": "object", "additionalProperties": false, "required": ["request_id", "data"],
+      "properties": {"request_id": {"$ref": "#/$defs/RequestId"}, "data": {"$ref": "urn:netpulse:contract:events:1.0.0#/$defs/EventPage"}}
+    },
+    "MetricsResponse": {
+      "type": "object", "additionalProperties": false, "required": ["request_id", "data"],
+      "properties": {
+        "request_id": {"$ref": "#/$defs/RequestId"},
+        "data": {
+          "type": "object", "additionalProperties": false, "required": ["catalog_version", "modes", "metrics"],
+          "properties": {
+            "catalog_version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+            "modes": {"type": "array", "items": {"$ref": "urn:netpulse:contract:metrics:1.0.0#/$defs/ModePolicy"}},
+            "metrics": {"type": "array", "items": {"$ref": "urn:netpulse:contract:metrics:1.0.0#/$defs/Definition"}}
+          }
+        }
+      }
+    },
+    "LegacyResponse": {
+      "type": "object", "additionalProperties": false, "required": ["request_id", "data"],
+      "properties": {"request_id": {"$ref": "#/$defs/RequestId"}, "data": {"$ref": "urn:netpulse:contract:legacy:1.0.0#/$defs/LegacyTask"}}
+    }
+  }
+}

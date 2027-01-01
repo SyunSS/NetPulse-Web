@@ -1,0 +1,11 @@
+{
+  "name": "netpulse-video-probe-experiments",
+  "private": true,
+  "type": "module",
+  "description": "CDP video attribution and playback-evidence experiments for NetPulse Video test",
+  "scripts": {
+    "media": "node src/generate-media.mjs",
+    "run": "node src/run.mjs",
+    "serve": "node src/server.mjs"
+  }
+}

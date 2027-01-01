@@ -1,0 +1,2630 @@
+{
+  "tasks": [
+    {
+      "task": {
+        "task_id": "tsk_web_quick",
+        "task_type": "website",
+        "mode": "quick",
+        "target_count": 1,
+        "repeat_count": 2,
+        "max_attempts": 2,
+        "metric_ids": [
+          "website.dns_ms",
+          "website.tcp_ms",
+          "website.tls_ms",
+          "website.response_status",
+          "website.ttfb_ms",
+          "website.transfer_bytes",
+          "website.dom_content_loaded_ms",
+          "website.load_ms",
+          "website.fcp_ms",
+          "website.lcp_ms",
+          "website.cls"
+        ],
+        "status": "completed",
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "started_at": "2026-01-01T00:00:00.100Z",
+        "finished_at": "2026-01-01T00:00:06.000Z",
+        "plan_id": null,
+        "plan_run_id": null,
+        "execution": {
+          "planned": 2,
+          "not_started": 0,
+          "running": 0,
+          "completed": 1,
+          "failed": 0,
+          "cancelled": 1
+        },
+        "completeness": {
+          "numerator": 1,
+          "denominator": 2,
+          "rate": 0.5
+        },
+        "playback": null
+      },
+      "items": [
+        {
+          "item_id": "itm_web_quick_1",
+          "target": "http://example.test/cache",
+          "platform": null,
+          "repeat_index": 1,
+          "latest_attempt_id": "att_web_quick_1_2",
+          "attempts": [
+            {
+              "attempt_id": "att_web_quick_1_1",
+              "sequence": 1,
+              "kind": "initial",
+              "retry_of_attempt_id": null,
+              "status": "failed",
+              "validity": "valid",
+              "invalid_reasons": [],
+              "playback": null,
+              "started_at": "2026-01-01T00:00:00.100Z",
+              "finished_at": "2026-01-01T00:00:01.100Z",
+              "error": {
+                "code": "timeout",
+                "message": "collector exceeded run budget"
+              },
+              "samples": [
+                {
+                  "sample_id": "smp_web_quick_fail_1_0",
+                  "metric_id": "website.dns_ms",
+                  "definition_version": "1.0.0",
+                  "status": "collection_failed",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_dns_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:00.200Z",
+                    "ended_at": "2026-01-01T00:00:01.000Z"
+                  },
+                  "reason": {
+                    "code": "timeout"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_fail_1_1",
+                  "metric_id": "website.tcp_ms",
+                  "definition_version": "1.0.0",
+                  "status": "collection_failed",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_tcp_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:00.200Z",
+                    "ended_at": "2026-01-01T00:00:01.000Z"
+                  },
+                  "reason": {
+                    "code": "timeout"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_fail_1_2",
+                  "metric_id": "website.tls_ms",
+                  "definition_version": "1.0.0",
+                  "status": "collection_failed",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_tls_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:00.200Z",
+                    "ended_at": "2026-01-01T00:00:01.000Z"
+                  },
+                  "reason": {
+                    "code": "timeout"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_fail_1_3",
+                  "metric_id": "website.response_status",
+                  "definition_version": "1.0.0",
+                  "status": "collection_failed",
+                  "value": null,
+                  "unit": "status_code",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_response_status",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:00.200Z",
+                    "ended_at": "2026-01-01T00:00:01.000Z"
+                  },
+                  "reason": {
+                    "code": "timeout"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_fail_1_4",
+                  "metric_id": "website.ttfb_ms",
+                  "definition_version": "1.0.0",
+                  "status": "collection_failed",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_ttfb_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:00.200Z",
+                    "ended_at": "2026-01-01T00:00:01.000Z"
+                  },
+                  "reason": {
+                    "code": "timeout"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_fail_1_5",
+                  "metric_id": "website.transfer_bytes",
+                  "definition_version": "1.0.0",
+                  "status": "collection_failed",
+                  "value": null,
+                  "unit": "byte",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_transfer_bytes",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:00.200Z",
+                    "ended_at": "2026-01-01T00:00:01.000Z"
+                  },
+                  "reason": {
+                    "code": "timeout"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_fail_1_6",
+                  "metric_id": "website.dom_content_loaded_ms",
+                  "definition_version": "1.0.0",
+                  "status": "collection_failed",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_dom_content_loaded_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:00.200Z",
+                    "ended_at": "2026-01-01T00:00:01.000Z"
+                  },
+                  "reason": {
+                    "code": "timeout"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_fail_1_7",
+                  "metric_id": "website.load_ms",
+                  "definition_version": "1.0.0",
+                  "status": "collection_failed",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_load_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:00.200Z",
+                    "ended_at": "2026-01-01T00:00:01.000Z"
+                  },
+                  "reason": {
+                    "code": "timeout"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_fail_1_8",
+                  "metric_id": "website.fcp_ms",
+                  "definition_version": "1.0.0",
+                  "status": "collection_failed",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_fcp_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:00.200Z",
+                    "ended_at": "2026-01-01T00:00:01.000Z"
+                  },
+                  "reason": {
+                    "code": "timeout"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_fail_1_9",
+                  "metric_id": "website.lcp_ms",
+                  "definition_version": "1.0.0",
+                  "status": "collection_failed",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_lcp_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:00.200Z",
+                    "ended_at": "2026-01-01T00:00:01.000Z"
+                  },
+                  "reason": {
+                    "code": "timeout"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_fail_1_10",
+                  "metric_id": "website.cls",
+                  "definition_version": "1.0.0",
+                  "status": "collection_failed",
+                  "value": null,
+                  "unit": "score",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_cls",
+                    "version": null
+                  },
+                  "precision_digits": 4,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:00.200Z",
+                    "ended_at": "2026-01-01T00:00:01.000Z"
+                  },
+                  "reason": {
+                    "code": "timeout"
+                  }
+                }
+              ],
+              "artifacts": [],
+              "events": [
+                {
+                  "at_ms": 0,
+                  "kind": "navigate_start",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.timeline",
+                    "version": null
+                  },
+                  "detail": null,
+                  "metric_ids": []
+                },
+                {
+                  "at_ms": 900,
+                  "kind": "collect_timeout",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.timeline",
+                    "version": null
+                  },
+                  "detail": "window expired",
+                  "metric_ids": []
+                }
+              ]
+            },
+            {
+              "attempt_id": "att_web_quick_1_2",
+              "sequence": 2,
+              "kind": "retry",
+              "retry_of_attempt_id": "att_web_quick_1_1",
+              "status": "completed",
+              "validity": "valid",
+              "invalid_reasons": [],
+              "playback": null,
+              "started_at": "2026-01-01T00:00:01.200Z",
+              "finished_at": "2026-01-01T00:00:02.200Z",
+              "error": null,
+              "samples": [
+                {
+                  "sample_id": "smp_web_quick_retry_2_0",
+                  "metric_id": "website.dns_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 0.0,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_dns_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:02.100Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_retry_2_1",
+                  "metric_id": "website.tcp_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 0.0,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_tcp_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:02.100Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_retry_2_2",
+                  "metric_id": "website.tls_ms",
+                  "definition_version": "1.0.0",
+                  "status": "nullable",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_tls_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:02.100Z"
+                  },
+                  "reason": {
+                    "code": "connect_reused"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_retry_2_3",
+                  "metric_id": "website.response_status",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 200.0,
+                  "unit": "status_code",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_response_status",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:02.100Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_retry_2_4",
+                  "metric_id": "website.ttfb_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 0.0,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_ttfb_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:02.100Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_retry_2_5",
+                  "metric_id": "website.transfer_bytes",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 0.0,
+                  "unit": "byte",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_transfer_bytes",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:02.100Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_retry_2_6",
+                  "metric_id": "website.dom_content_loaded_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 25.4,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_dom_content_loaded_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:02.100Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_retry_2_7",
+                  "metric_id": "website.load_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 30.0,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_load_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:02.100Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_retry_2_8",
+                  "metric_id": "website.fcp_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 12.3,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_fcp_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:02.100Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_retry_2_9",
+                  "metric_id": "website.lcp_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 88.9,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_lcp_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:02.100Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_retry_2_10",
+                  "metric_id": "website.cls",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 0.0,
+                  "unit": "score",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_cls",
+                    "version": null
+                  },
+                  "precision_digits": 4,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:02.100Z"
+                  }
+                }
+              ],
+              "artifacts": [],
+              "events": [
+                {
+                  "at_ms": 0,
+                  "kind": "navigate_start",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.timeline",
+                    "version": null
+                  },
+                  "detail": null,
+                  "metric_ids": []
+                },
+                {
+                  "at_ms": 12.3,
+                  "kind": "first_frame",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.timeline",
+                    "version": null
+                  },
+                  "detail": null,
+                  "metric_ids": [
+                    "website.fcp_ms"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "item_id": "itm_web_quick_2",
+          "target": "http://example.test/cache",
+          "platform": null,
+          "repeat_index": 2,
+          "latest_attempt_id": "att_web_quick_2_1",
+          "attempts": [
+            {
+              "attempt_id": "att_web_quick_2_1",
+              "sequence": 1,
+              "kind": "initial",
+              "retry_of_attempt_id": null,
+              "status": "cancelled",
+              "validity": "invalid",
+              "invalid_reasons": [
+                "canceled_partial"
+              ],
+              "playback": null,
+              "started_at": "2026-01-01T00:00:01.200Z",
+              "finished_at": "2026-01-01T00:00:01.700Z",
+              "error": {
+                "code": "canceled_by_user",
+                "message": "task cancelled during navigation"
+              },
+              "samples": [
+                {
+                  "sample_id": "smp_web_quick_cancel_1_0",
+                  "metric_id": "website.dns_ms",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_dns_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:01.600Z"
+                  },
+                  "reason": {
+                    "code": "canceled_partial"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_cancel_1_1",
+                  "metric_id": "website.tcp_ms",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_tcp_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:01.600Z"
+                  },
+                  "reason": {
+                    "code": "canceled_partial"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_cancel_1_2",
+                  "metric_id": "website.tls_ms",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_tls_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:01.600Z"
+                  },
+                  "reason": {
+                    "code": "canceled_partial"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_cancel_1_3",
+                  "metric_id": "website.response_status",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "status_code",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_response_status",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:01.600Z"
+                  },
+                  "reason": {
+                    "code": "canceled_partial"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_cancel_1_4",
+                  "metric_id": "website.ttfb_ms",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_ttfb_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:01.600Z"
+                  },
+                  "reason": {
+                    "code": "canceled_partial"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_cancel_1_5",
+                  "metric_id": "website.transfer_bytes",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "byte",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_transfer_bytes",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:01.600Z"
+                  },
+                  "reason": {
+                    "code": "canceled_partial"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_cancel_1_6",
+                  "metric_id": "website.dom_content_loaded_ms",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_dom_content_loaded_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:01.600Z"
+                  },
+                  "reason": {
+                    "code": "canceled_partial"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_cancel_1_7",
+                  "metric_id": "website.load_ms",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_load_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:01.600Z"
+                  },
+                  "reason": {
+                    "code": "canceled_partial"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_cancel_1_8",
+                  "metric_id": "website.fcp_ms",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_fcp_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:01.600Z"
+                  },
+                  "reason": {
+                    "code": "canceled_partial"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_cancel_1_9",
+                  "metric_id": "website.lcp_ms",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_lcp_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:01.600Z"
+                  },
+                  "reason": {
+                    "code": "canceled_partial"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_quick_cancel_1_10",
+                  "metric_id": "website.cls",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "score",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_cls",
+                    "version": null
+                  },
+                  "precision_digits": 4,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:01.300Z",
+                    "ended_at": "2026-01-01T00:00:01.600Z"
+                  },
+                  "reason": {
+                    "code": "canceled_partial"
+                  }
+                }
+              ],
+              "artifacts": [],
+              "events": [
+                {
+                  "at_ms": 0,
+                  "kind": "navigate_start",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.timeline",
+                    "version": null
+                  },
+                  "detail": null,
+                  "metric_ids": []
+                },
+                {
+                  "at_ms": 400,
+                  "kind": "canceled",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.timeline",
+                    "version": null
+                  },
+                  "detail": "user cancelled",
+                  "metric_ids": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": {
+        "task_id": "tsk_web_full",
+        "task_type": "website",
+        "mode": "full",
+        "target_count": 1,
+        "repeat_count": 1,
+        "max_attempts": 1,
+        "metric_ids": [
+          "website.dns_ms",
+          "website.tcp_ms",
+          "website.tls_ms",
+          "website.response_status",
+          "website.ttfb_ms",
+          "website.transfer_bytes",
+          "website.dom_content_loaded_ms",
+          "website.load_ms",
+          "website.fcp_ms",
+          "website.lcp_ms",
+          "website.cls",
+          "website.long_task_count",
+          "website.long_task_total_ms",
+          "website.resource_count",
+          "website.failed_resource_count"
+        ],
+        "status": "completed",
+        "created_at": "2026-01-01T00:00:02.000Z",
+        "started_at": "2026-01-01T00:00:02.100Z",
+        "finished_at": "2026-01-01T00:00:04.000Z",
+        "plan_id": null,
+        "plan_run_id": null,
+        "execution": {
+          "planned": 1,
+          "not_started": 0,
+          "running": 0,
+          "completed": 1,
+          "failed": 0,
+          "cancelled": 0
+        },
+        "completeness": {
+          "numerator": 0,
+          "denominator": 1,
+          "rate": 0.0
+        },
+        "playback": null
+      },
+      "items": [
+        {
+          "item_id": "itm_web_full_1",
+          "target": "https://secure.example.test/account",
+          "platform": null,
+          "repeat_index": 1,
+          "latest_attempt_id": "att_web_full_1_1",
+          "attempts": [
+            {
+              "attempt_id": "att_web_full_1_1",
+              "sequence": 1,
+              "kind": "initial",
+              "retry_of_attempt_id": null,
+              "status": "completed",
+              "validity": "valid",
+              "invalid_reasons": [],
+              "playback": null,
+              "started_at": "2026-01-01T00:00:02.100Z",
+              "finished_at": "2026-01-01T00:00:03.100Z",
+              "error": null,
+              "samples": [
+                {
+                  "sample_id": "smp_web_full_1_0",
+                  "metric_id": "website.dns_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 4.1,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_dns_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:02.200Z",
+                    "ended_at": "2026-01-01T00:00:03.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_full_1_1",
+                  "metric_id": "website.tcp_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 11.2,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_tcp_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:02.200Z",
+                    "ended_at": "2026-01-01T00:00:03.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_full_1_2",
+                  "metric_id": "website.tls_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 21.5,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_tls_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:02.200Z",
+                    "ended_at": "2026-01-01T00:00:03.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_full_1_3",
+                  "metric_id": "website.response_status",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 200.0,
+                  "unit": "status_code",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_response_status",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:02.200Z",
+                    "ended_at": "2026-01-01T00:00:03.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_full_1_4",
+                  "metric_id": "website.ttfb_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 40.0,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_ttfb_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:02.200Z",
+                    "ended_at": "2026-01-01T00:00:03.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_full_1_5",
+                  "metric_id": "website.transfer_bytes",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 0.0,
+                  "unit": "byte",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_transfer_bytes",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:02.200Z",
+                    "ended_at": "2026-01-01T00:00:03.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_full_1_6",
+                  "metric_id": "website.dom_content_loaded_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 120.0,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_dom_content_loaded_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:02.200Z",
+                    "ended_at": "2026-01-01T00:00:03.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_full_1_7",
+                  "metric_id": "website.load_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 150.0,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_load_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:02.200Z",
+                    "ended_at": "2026-01-01T00:00:03.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_full_1_8",
+                  "metric_id": "website.fcp_ms",
+                  "definition_version": "1.0.0",
+                  "status": "blocked",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_fcp_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:02.200Z",
+                    "ended_at": "2026-01-01T00:00:03.000Z"
+                  },
+                  "reason": {
+                    "code": "auth_required"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_full_1_9",
+                  "metric_id": "website.lcp_ms",
+                  "definition_version": "1.0.0",
+                  "status": "blocked",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_lcp_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:02.200Z",
+                    "ended_at": "2026-01-01T00:00:03.000Z"
+                  },
+                  "reason": {
+                    "code": "auth_required"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_full_1_10",
+                  "metric_id": "website.cls",
+                  "definition_version": "1.0.0",
+                  "status": "blocked",
+                  "value": null,
+                  "unit": "score",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_cls",
+                    "version": null
+                  },
+                  "precision_digits": 4,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:02.200Z",
+                    "ended_at": "2026-01-01T00:00:03.000Z"
+                  },
+                  "reason": {
+                    "code": "auth_required"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_full_1_11",
+                  "metric_id": "website.long_task_count",
+                  "definition_version": "1.0.0",
+                  "status": "blocked",
+                  "value": null,
+                  "unit": "count",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_long_task_count",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:02.200Z",
+                    "ended_at": "2026-01-01T00:00:03.000Z"
+                  },
+                  "reason": {
+                    "code": "auth_required"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_full_1_12",
+                  "metric_id": "website.long_task_total_ms",
+                  "definition_version": "1.0.0",
+                  "status": "blocked",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "browser",
+                    "name": "probe.website_long_task_total_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:02.200Z",
+                    "ended_at": "2026-01-01T00:00:03.000Z"
+                  },
+                  "reason": {
+                    "code": "auth_required"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_full_1_13",
+                  "metric_id": "website.resource_count",
+                  "definition_version": "1.0.0",
+                  "status": "blocked",
+                  "value": null,
+                  "unit": "count",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.website_resource_count",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:02.200Z",
+                    "ended_at": "2026-01-01T00:00:03.000Z"
+                  },
+                  "reason": {
+                    "code": "auth_required"
+                  }
+                },
+                {
+                  "sample_id": "smp_web_full_1_14",
+                  "metric_id": "website.failed_resource_count",
+                  "definition_version": "1.0.0",
+                  "status": "blocked",
+                  "value": null,
+                  "unit": "count",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.website_failed_resource_count",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:02.200Z",
+                    "ended_at": "2026-01-01T00:00:03.000Z"
+                  },
+                  "reason": {
+                    "code": "auth_required"
+                  }
+                }
+              ],
+              "artifacts": [
+                {
+                  "artifact_id": "art_web_full_shot",
+                  "kind": "screenshot",
+                  "created_at": "2026-01-01T00:00:03.000Z",
+                  "captured_window": {
+                    "started_at": "2026-01-01T00:00:02.200Z",
+                    "ended_at": "2026-01-01T00:00:03.000Z"
+                  },
+                  "visibility": "user",
+                  "media_type": "image/png",
+                  "storage_key": "screenshots/art_web_full_shot.png",
+                  "size_bytes": 2048,
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "requests": null
+                }
+              ],
+              "events": [
+                {
+                  "at_ms": 0,
+                  "kind": "navigate_start",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.timeline",
+                    "version": null
+                  },
+                  "detail": null,
+                  "metric_ids": []
+                },
+                {
+                  "at_ms": 600,
+                  "kind": "access_block",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.timeline",
+                    "version": null
+                  },
+                  "detail": "account login wall",
+                  "metric_ids": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": {
+        "task_id": "tsk_video_quick",
+        "task_type": "video",
+        "mode": "quick",
+        "target_count": 1,
+        "repeat_count": 1,
+        "max_attempts": 2,
+        "metric_ids": [
+          "video.dns_ms",
+          "video.tcp_ms",
+          "video.http_status",
+          "video.startup_ms",
+          "video.media_payload_bytes",
+          "video.manifest_bytes",
+          "video.segment_count"
+        ],
+        "status": "completed",
+        "created_at": "2026-01-01T00:00:03.000Z",
+        "started_at": "2026-01-01T00:00:03.100Z",
+        "finished_at": "2026-01-01T00:00:09.000Z",
+        "plan_id": null,
+        "plan_run_id": null,
+        "execution": {
+          "planned": 1,
+          "not_started": 0,
+          "running": 0,
+          "completed": 1,
+          "failed": 0,
+          "cancelled": 0
+        },
+        "completeness": {
+          "numerator": 1,
+          "denominator": 1,
+          "rate": 1.0
+        },
+        "playback": {
+          "played": 1,
+          "failed": 0,
+          "blocked": 0,
+          "not_started": 0,
+          "denominator": 1,
+          "rate": 1.0
+        }
+      },
+      "items": [
+        {
+          "item_id": "itm_video_quick_1",
+          "target": "https://video.example.test/watch/42",
+          "platform": "generic",
+          "repeat_index": 1,
+          "latest_attempt_id": "att_video_quick_1_2",
+          "attempts": [
+            {
+              "attempt_id": "att_video_quick_1_1",
+              "sequence": 1,
+              "kind": "initial",
+              "retry_of_attempt_id": null,
+              "status": "failed",
+              "validity": "valid",
+              "invalid_reasons": [],
+              "playback": {
+                "state": "failed",
+                "play_success": false,
+                "ended": false,
+                "canceled": false,
+                "startup_evidence": null
+              },
+              "started_at": "2026-01-01T00:00:03.100Z",
+              "finished_at": "2026-01-01T00:00:04.100Z",
+              "error": {
+                "code": "timeout",
+                "message": "video collector exceeded run budget"
+              },
+              "samples": [
+                {
+                  "sample_id": "smp_video_quick_fail_1_0",
+                  "metric_id": "video.dns_ms",
+                  "definition_version": "1.0.0",
+                  "status": "collection_failed",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.video_dns_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:03.200Z",
+                    "ended_at": "2026-01-01T00:00:04.000Z"
+                  },
+                  "reason": {
+                    "code": "timeout"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_fail_1_1",
+                  "metric_id": "video.tcp_ms",
+                  "definition_version": "1.0.0",
+                  "status": "collection_failed",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.video_tcp_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:03.200Z",
+                    "ended_at": "2026-01-01T00:00:04.000Z"
+                  },
+                  "reason": {
+                    "code": "timeout"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_fail_1_2",
+                  "metric_id": "video.http_status",
+                  "definition_version": "1.0.0",
+                  "status": "collection_failed",
+                  "value": null,
+                  "unit": "status_code",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.video_http_status",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:03.200Z",
+                    "ended_at": "2026-01-01T00:00:04.000Z"
+                  },
+                  "reason": {
+                    "code": "timeout"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_fail_1_3",
+                  "metric_id": "video.startup_ms",
+                  "definition_version": "1.0.0",
+                  "status": "collection_failed",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_startup_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:03.200Z",
+                    "ended_at": "2026-01-01T00:00:04.000Z"
+                  },
+                  "reason": {
+                    "code": "timeout"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_fail_1_4",
+                  "metric_id": "video.media_payload_bytes",
+                  "definition_version": "1.0.0",
+                  "status": "collection_failed",
+                  "value": null,
+                  "unit": "byte",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.video_media_payload_bytes",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:03.200Z",
+                    "ended_at": "2026-01-01T00:00:04.000Z"
+                  },
+                  "reason": {
+                    "code": "timeout"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_fail_1_5",
+                  "metric_id": "video.manifest_bytes",
+                  "definition_version": "1.0.0",
+                  "status": "collection_failed",
+                  "value": null,
+                  "unit": "byte",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.video_manifest_bytes",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:03.200Z",
+                    "ended_at": "2026-01-01T00:00:04.000Z"
+                  },
+                  "reason": {
+                    "code": "timeout"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_fail_1_6",
+                  "metric_id": "video.segment_count",
+                  "definition_version": "1.0.0",
+                  "status": "collection_failed",
+                  "value": null,
+                  "unit": "count",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.video_segment_count",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:03.200Z",
+                    "ended_at": "2026-01-01T00:00:04.000Z"
+                  },
+                  "reason": {
+                    "code": "timeout"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_fail_1_7",
+                  "metric_id": "video.download_rate_bytes_per_second",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "byte_per_second",
+                  "source": {
+                    "kind": "derived",
+                    "name": "probe.video_download_rate_bytes_per_second",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:03.200Z",
+                    "ended_at": "2026-01-01T00:00:04.000Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_fail_1_8",
+                  "metric_id": "video.rebuffer_count",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "count",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_rebuffer_count",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:03.200Z",
+                    "ended_at": "2026-01-01T00:00:04.000Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_fail_1_9",
+                  "metric_id": "video.rebuffer_ms",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_rebuffer_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:03.200Z",
+                    "ended_at": "2026-01-01T00:00:04.000Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_fail_1_10",
+                  "metric_id": "video.active_play_ms",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_active_play_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:03.200Z",
+                    "ended_at": "2026-01-01T00:00:04.000Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_fail_1_11",
+                  "metric_id": "video.rebuffer_ratio",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "ratio",
+                  "source": {
+                    "kind": "derived",
+                    "name": "probe.video_rebuffer_ratio",
+                    "version": null
+                  },
+                  "precision_digits": 4,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:03.200Z",
+                    "ended_at": "2026-01-01T00:00:04.000Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_fail_1_12",
+                  "metric_id": "video.observed_fps",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "frame_per_second",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_observed_fps",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:03.200Z",
+                    "ended_at": "2026-01-01T00:00:04.000Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_fail_1_13",
+                  "metric_id": "video.dropped_frames",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "count",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_dropped_frames",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:03.200Z",
+                    "ended_at": "2026-01-01T00:00:04.000Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_fail_1_14",
+                  "metric_id": "video.decoded_frames",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "count",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_decoded_frames",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:03.200Z",
+                    "ended_at": "2026-01-01T00:00:04.000Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_fail_1_15",
+                  "metric_id": "video.duration_ms",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_duration_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:03.200Z",
+                    "ended_at": "2026-01-01T00:00:04.000Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                }
+              ],
+              "artifacts": [],
+              "events": [
+                {
+                  "at_ms": 0,
+                  "kind": "navigate_start",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.timeline",
+                    "version": null
+                  },
+                  "detail": null,
+                  "metric_ids": []
+                },
+                {
+                  "at_ms": 900,
+                  "kind": "collect_timeout",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.timeline",
+                    "version": null
+                  },
+                  "detail": "startup not observed",
+                  "metric_ids": []
+                }
+              ]
+            },
+            {
+              "attempt_id": "att_video_quick_1_2",
+              "sequence": 2,
+              "kind": "retry",
+              "retry_of_attempt_id": "att_video_quick_1_1",
+              "status": "completed",
+              "validity": "valid",
+              "invalid_reasons": [],
+              "playback": {
+                "state": "played",
+                "play_success": true,
+                "ended": false,
+                "canceled": false,
+                "startup_evidence": "rvfc"
+              },
+              "started_at": "2026-01-01T00:00:04.200Z",
+              "finished_at": "2026-01-01T00:00:05.200Z",
+              "error": null,
+              "samples": [
+                {
+                  "sample_id": "smp_video_quick_retry_2_0",
+                  "metric_id": "video.dns_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 0.0,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.video_dns_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.300Z",
+                    "ended_at": "2026-01-01T00:00:05.100Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_retry_2_1",
+                  "metric_id": "video.tcp_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 2.5,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.video_tcp_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.300Z",
+                    "ended_at": "2026-01-01T00:00:05.100Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_retry_2_2",
+                  "metric_id": "video.http_status",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 200.0,
+                  "unit": "status_code",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.video_http_status",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.300Z",
+                    "ended_at": "2026-01-01T00:00:05.100Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_retry_2_3",
+                  "metric_id": "video.startup_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 512.3,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_startup_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.300Z",
+                    "ended_at": "2026-01-01T00:00:05.100Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_retry_2_4",
+                  "metric_id": "video.media_payload_bytes",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 4096.0,
+                  "unit": "byte",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.video_media_payload_bytes",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.300Z",
+                    "ended_at": "2026-01-01T00:00:05.100Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_retry_2_5",
+                  "metric_id": "video.manifest_bytes",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 0.0,
+                  "unit": "byte",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.video_manifest_bytes",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.300Z",
+                    "ended_at": "2026-01-01T00:00:05.100Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_retry_2_6",
+                  "metric_id": "video.segment_count",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 1.0,
+                  "unit": "count",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.video_segment_count",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.300Z",
+                    "ended_at": "2026-01-01T00:00:05.100Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_retry_2_7",
+                  "metric_id": "video.download_rate_bytes_per_second",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "byte_per_second",
+                  "source": {
+                    "kind": "derived",
+                    "name": "probe.video_download_rate_bytes_per_second",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.300Z",
+                    "ended_at": "2026-01-01T00:00:05.100Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_retry_2_8",
+                  "metric_id": "video.rebuffer_count",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "count",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_rebuffer_count",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.300Z",
+                    "ended_at": "2026-01-01T00:00:05.100Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_retry_2_9",
+                  "metric_id": "video.rebuffer_ms",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_rebuffer_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.300Z",
+                    "ended_at": "2026-01-01T00:00:05.100Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_retry_2_10",
+                  "metric_id": "video.active_play_ms",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_active_play_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.300Z",
+                    "ended_at": "2026-01-01T00:00:05.100Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_retry_2_11",
+                  "metric_id": "video.rebuffer_ratio",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "ratio",
+                  "source": {
+                    "kind": "derived",
+                    "name": "probe.video_rebuffer_ratio",
+                    "version": null
+                  },
+                  "precision_digits": 4,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.300Z",
+                    "ended_at": "2026-01-01T00:00:05.100Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_retry_2_12",
+                  "metric_id": "video.observed_fps",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "frame_per_second",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_observed_fps",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.300Z",
+                    "ended_at": "2026-01-01T00:00:05.100Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_retry_2_13",
+                  "metric_id": "video.dropped_frames",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "count",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_dropped_frames",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.300Z",
+                    "ended_at": "2026-01-01T00:00:05.100Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_retry_2_14",
+                  "metric_id": "video.decoded_frames",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "count",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_decoded_frames",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.300Z",
+                    "ended_at": "2026-01-01T00:00:05.100Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_quick_retry_2_15",
+                  "metric_id": "video.duration_ms",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_duration_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.300Z",
+                    "ended_at": "2026-01-01T00:00:05.100Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                }
+              ],
+              "artifacts": [
+                {
+                  "artifact_id": "art_video_quick_shot",
+                  "kind": "screenshot",
+                  "created_at": "2026-01-01T00:00:05.100Z",
+                  "captured_window": {
+                    "started_at": "2026-01-01T00:00:04.300Z",
+                    "ended_at": "2026-01-01T00:00:05.100Z"
+                  },
+                  "visibility": "user",
+                  "media_type": "image/png",
+                  "storage_key": "screenshots/art_video_quick_shot.png",
+                  "size_bytes": 2048,
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "requests": null
+                },
+                {
+                  "artifact_id": "art_video_quick_requests",
+                  "kind": "request_summary",
+                  "created_at": "2026-01-01T00:00:05.100Z",
+                  "captured_window": {
+                    "started_at": "2026-01-01T00:00:04.300Z",
+                    "ended_at": "2026-01-01T00:00:05.100Z"
+                  },
+                  "visibility": "restricted",
+                  "media_type": null,
+                  "storage_key": null,
+                  "size_bytes": null,
+                  "sha256": null,
+                  "requests": [
+                    {
+                      "request_id": "req-main",
+                      "status": 200,
+                      "bytes": 4096,
+                      "duration_ms": 321.5,
+                      "resource_type": "media"
+                    }
+                  ]
+                }
+              ],
+              "events": [
+                {
+                  "at_ms": 0,
+                  "kind": "navigate_start",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.timeline",
+                    "version": null
+                  },
+                  "detail": null,
+                  "metric_ids": []
+                },
+                {
+                  "at_ms": 120,
+                  "kind": "player_ready",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.timeline",
+                    "version": null
+                  },
+                  "detail": null,
+                  "metric_ids": []
+                },
+                {
+                  "at_ms": 512.3,
+                  "kind": "first_frame",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.timeline",
+                    "version": null
+                  },
+                  "detail": null,
+                  "metric_ids": [
+                    "video.startup_ms"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": {
+        "task_id": "tsk_video_full",
+        "task_type": "video",
+        "mode": "full",
+        "target_count": 1,
+        "repeat_count": 1,
+        "max_attempts": 1,
+        "metric_ids": [
+          "video.dns_ms",
+          "video.tcp_ms",
+          "video.http_status",
+          "video.startup_ms",
+          "video.media_payload_bytes",
+          "video.manifest_bytes",
+          "video.segment_count",
+          "video.download_rate_bytes_per_second",
+          "video.rebuffer_count",
+          "video.rebuffer_ms",
+          "video.active_play_ms",
+          "video.rebuffer_ratio",
+          "video.observed_fps",
+          "video.dropped_frames",
+          "video.decoded_frames",
+          "video.duration_ms",
+          "video.width_px",
+          "video.height_px",
+          "video.declared_bitrate_bytes_per_second"
+        ],
+        "status": "completed",
+        "created_at": "2026-01-01T00:00:04.000Z",
+        "started_at": "2026-01-01T00:00:04.100Z",
+        "finished_at": "2026-01-01T00:01:05.000Z",
+        "plan_id": null,
+        "plan_run_id": null,
+        "execution": {
+          "planned": 1,
+          "not_started": 0,
+          "running": 0,
+          "completed": 1,
+          "failed": 0,
+          "cancelled": 0
+        },
+        "completeness": {
+          "numerator": 0,
+          "denominator": 1,
+          "rate": 0.0
+        },
+        "playback": {
+          "played": 0,
+          "failed": 0,
+          "blocked": 1,
+          "not_started": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "items": [
+        {
+          "item_id": "itm_video_full_1",
+          "target": "https://drm.example.test/watch/7",
+          "platform": "unknown",
+          "repeat_index": 1,
+          "latest_attempt_id": "att_video_full_1_1",
+          "attempts": [
+            {
+              "attempt_id": "att_video_full_1_1",
+              "sequence": 1,
+              "kind": "initial",
+              "retry_of_attempt_id": null,
+              "status": "completed",
+              "validity": "valid",
+              "invalid_reasons": [],
+              "playback": {
+                "state": "blocked",
+                "play_success": false,
+                "ended": false,
+                "canceled": false,
+                "startup_evidence": null
+              },
+              "started_at": "2026-01-01T00:00:04.100Z",
+              "finished_at": "2026-01-01T00:00:05.100Z",
+              "error": null,
+              "samples": [
+                {
+                  "sample_id": "smp_video_full_1_0",
+                  "metric_id": "video.dns_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 0.0,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.video_dns_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_full_1_1",
+                  "metric_id": "video.tcp_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 1.9,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.video_tcp_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_full_1_2",
+                  "metric_id": "video.http_status",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 200.0,
+                  "unit": "status_code",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.video_http_status",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_full_1_3",
+                  "metric_id": "video.startup_ms",
+                  "definition_version": "1.0.0",
+                  "status": "blocked",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_startup_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  },
+                  "reason": {
+                    "code": "policy_blocked"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_full_1_4",
+                  "metric_id": "video.media_payload_bytes",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 0.0,
+                  "unit": "byte",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.video_media_payload_bytes",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_full_1_5",
+                  "metric_id": "video.manifest_bytes",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 128.0,
+                  "unit": "byte",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.video_manifest_bytes",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_full_1_6",
+                  "metric_id": "video.segment_count",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 0.0,
+                  "unit": "count",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.video_segment_count",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_full_1_7",
+                  "metric_id": "video.download_rate_bytes_per_second",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "byte_per_second",
+                  "source": {
+                    "kind": "derived",
+                    "name": "probe.video_download_rate_bytes_per_second",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_full_1_8",
+                  "metric_id": "video.rebuffer_count",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 0.0,
+                  "unit": "count",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_rebuffer_count",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_full_1_9",
+                  "metric_id": "video.rebuffer_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 0.0,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_rebuffer_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_full_1_10",
+                  "metric_id": "video.active_play_ms",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 0.0,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_active_play_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_full_1_11",
+                  "metric_id": "video.rebuffer_ratio",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 0.0,
+                  "unit": "ratio",
+                  "source": {
+                    "kind": "derived",
+                    "name": "probe.video_rebuffer_ratio",
+                    "version": null
+                  },
+                  "precision_digits": 4,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_full_1_12",
+                  "metric_id": "video.observed_fps",
+                  "definition_version": "1.0.0",
+                  "status": "unsupported",
+                  "value": null,
+                  "unit": "frame_per_second",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_observed_fps",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  },
+                  "reason": {
+                    "code": "drm_protected"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_full_1_13",
+                  "metric_id": "video.dropped_frames",
+                  "definition_version": "1.0.0",
+                  "status": "unsupported",
+                  "value": null,
+                  "unit": "count",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_dropped_frames",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  },
+                  "reason": {
+                    "code": "not_exposed"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_full_1_14",
+                  "metric_id": "video.decoded_frames",
+                  "definition_version": "1.0.0",
+                  "status": "unsupported",
+                  "value": null,
+                  "unit": "count",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_decoded_frames",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  },
+                  "reason": {
+                    "code": "drm_protected"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_full_1_15",
+                  "metric_id": "video.duration_ms",
+                  "definition_version": "1.0.0",
+                  "status": "not_collected",
+                  "value": null,
+                  "unit": "ms",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_duration_ms",
+                    "version": null
+                  },
+                  "precision_digits": 1,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  },
+                  "reason": {
+                    "code": "window_closed"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_full_1_16",
+                  "metric_id": "video.width_px",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 1920.0,
+                  "unit": "px",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_width_px",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_full_1_17",
+                  "metric_id": "video.height_px",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 1080.0,
+                  "unit": "px",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.video_height_px",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  }
+                },
+                {
+                  "sample_id": "smp_video_full_1_18",
+                  "metric_id": "video.declared_bitrate_bytes_per_second",
+                  "definition_version": "1.0.0",
+                  "status": "observed",
+                  "value": 750000.0,
+                  "unit": "byte_per_second",
+                  "source": {
+                    "kind": "network",
+                    "name": "probe.video_declared_bitrate_bytes_per_second",
+                    "version": null
+                  },
+                  "precision_digits": 0,
+                  "observed_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  }
+                }
+              ],
+              "artifacts": [
+                {
+                  "artifact_id": "art_video_full_requests",
+                  "kind": "request_summary",
+                  "created_at": "2026-01-01T00:00:05.000Z",
+                  "captured_window": {
+                    "started_at": "2026-01-01T00:00:04.200Z",
+                    "ended_at": "2026-01-01T00:00:05.000Z"
+                  },
+                  "visibility": "restricted",
+                  "media_type": null,
+                  "storage_key": null,
+                  "size_bytes": null,
+                  "sha256": null,
+                  "requests": [
+                    {
+                      "request_id": "req-main",
+                      "status": 200,
+                      "bytes": 4096,
+                      "duration_ms": 321.5,
+                      "resource_type": "media"
+                    }
+                  ]
+                }
+              ],
+              "events": [
+                {
+                  "at_ms": 0,
+                  "kind": "navigate_start",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.timeline",
+                    "version": null
+                  },
+                  "detail": null,
+                  "metric_ids": []
+                },
+                {
+                  "at_ms": 180,
+                  "kind": "player_ready",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.timeline",
+                    "version": null
+                  },
+                  "detail": null,
+                  "metric_ids": []
+                },
+                {
+                  "at_ms": 700,
+                  "kind": "access_block",
+                  "source": {
+                    "kind": "player",
+                    "name": "probe.timeline",
+                    "version": null
+                  },
+                  "detail": "DRM policy blocked playback",
+                  "metric_ids": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

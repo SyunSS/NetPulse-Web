@@ -1,0 +1,3580 @@
+{
+ "scope": "task",
+ "scope_id": "tsk_fixture_website_multi",
+ "generated_at": "2027-01-01T08:10:00.000Z",
+ "definitions": [
+  {
+   "metric_id": "website.dns_ms",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "website.tcp_ms",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "website.tls_ms",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "website.response_status",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "website.ttfb_ms",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "website.transfer_bytes",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "website.dom_content_loaded_ms",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "website.load_ms",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "website.fcp_ms",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "website.lcp_ms",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "website.cls",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "website.long_task_count",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "website.long_task_total_ms",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "website.resource_count",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "website.failed_resource_count",
+   "version": "1.0.0"
+  }
+ ],
+ "summary": {
+  "execution": {
+   "planned": 4,
+   "not_started": 0,
+   "running": 0,
+   "completed": 3,
+   "failed": 1,
+   "cancelled": 0
+  },
+  "completeness": {
+   "numerator": 3,
+   "denominator": 4,
+   "rate": 0.75
+  },
+  "playback": null
+ },
+ "tasks": [
+  {
+   "task": {
+    "task_id": "tsk_fixture_website_multi",
+    "task_type": "website",
+    "mode": "full",
+    "target_count": 4,
+    "repeat_count": 1,
+    "max_attempts": 1,
+    "metric_ids": [
+     "website.dns_ms",
+     "website.tcp_ms",
+     "website.tls_ms",
+     "website.response_status",
+     "website.ttfb_ms",
+     "website.transfer_bytes",
+     "website.dom_content_loaded_ms",
+     "website.load_ms",
+     "website.fcp_ms",
+     "website.lcp_ms",
+     "website.cls",
+     "website.long_task_count",
+     "website.long_task_total_ms",
+     "website.resource_count",
+     "website.failed_resource_count"
+    ],
+    "status": "completed",
+    "created_at": "2027-01-01T08:09:50.000Z",
+    "started_at": "2027-01-01T08:09:51.000Z",
+    "finished_at": "2027-01-01T08:10:00.000Z",
+    "plan_id": null,
+    "plan_run_id": null,
+    "execution": {
+     "planned": 4,
+     "not_started": 0,
+     "running": 0,
+     "completed": 3,
+     "failed": 1,
+     "cancelled": 0
+    },
+    "completeness": {
+     "numerator": 3,
+     "denominator": 4,
+     "rate": 0.75
+    },
+    "playback": null
+   },
+   "items": [
+    {
+     "item_id": "itm_fixture_website_alpha",
+     "target": "https://alpha.fixture.test/",
+     "platform": "fixture_platform",
+     "repeat_index": 1,
+     "latest_attempt_id": "att_fixture_website_alpha",
+     "attempts": [
+      {
+       "attempt_id": "att_fixture_website_alpha",
+       "sequence": 1,
+       "kind": "initial",
+       "retry_of_attempt_id": null,
+       "status": "completed",
+       "validity": "valid",
+       "invalid_reasons": [],
+       "playback": null,
+       "started_at": "2027-01-01T08:09:51.000Z",
+       "finished_at": "2027-01-01T08:09:59.000Z",
+       "error": null,
+       "samples": [
+        {
+         "sample_id": "smp_fixture_website_alpha_00",
+         "metric_id": "website.dns_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 12.5,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_alpha_01",
+         "metric_id": "website.tcp_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 34.2,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_alpha_02",
+         "metric_id": "website.tls_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 28.1,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_alpha_03",
+         "metric_id": "website.response_status",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 200,
+         "unit": "status_code",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_alpha_04",
+         "metric_id": "website.ttfb_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 48.6,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_alpha_05",
+         "metric_id": "website.transfer_bytes",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 42000,
+         "unit": "byte",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_alpha_06",
+         "metric_id": "website.dom_content_loaded_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 512.3,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_alpha_07",
+         "metric_id": "website.load_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 905.4,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_alpha_08",
+         "metric_id": "website.fcp_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 480.2,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_alpha_09",
+         "metric_id": "website.lcp_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 640.8,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_alpha_10",
+         "metric_id": "website.cls",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 0.0012,
+         "unit": "score",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 4,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_alpha_11",
+         "metric_id": "website.long_task_count",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 1,
+         "unit": "count",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_alpha_12",
+         "metric_id": "website.long_task_total_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 120.0,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_alpha_13",
+         "metric_id": "website.resource_count",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 45,
+         "unit": "count",
+         "source": {
+          "kind": "network",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_alpha_14",
+         "metric_id": "website.failed_resource_count",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 0,
+         "unit": "count",
+         "source": {
+          "kind": "network",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        }
+       ],
+       "artifacts": [
+        {
+         "artifact_id": "art_fixture_website_alpha",
+         "kind": "request_summary",
+         "created_at": "2027-01-01T08:09:59.000Z",
+         "captured_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         },
+         "visibility": "user",
+         "media_type": null,
+         "storage_key": null,
+         "size_bytes": null,
+         "sha256": null,
+         "requests": [
+          {
+           "request_id": "req_fixture_website_alpha_000",
+           "status": 200,
+           "bytes": 34510,
+           "duration_ms": 15.5,
+           "resource_type": "Document"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_001",
+           "status": 200,
+           "bytes": 1137,
+           "duration_ms": 19.25,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_002",
+           "status": 200,
+           "bytes": 1274,
+           "duration_ms": 28.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_003",
+           "status": 200,
+           "bytes": 1411,
+           "duration_ms": 37.75,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_004",
+           "status": 206,
+           "bytes": 1548,
+           "duration_ms": 47.0,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_005",
+           "status": 200,
+           "bytes": 1685,
+           "duration_ms": 56.25,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_006",
+           "status": 200,
+           "bytes": 1822,
+           "duration_ms": 65.5,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_007",
+           "status": 200,
+           "bytes": 1959,
+           "duration_ms": 74.75,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_008",
+           "status": 200,
+           "bytes": 2096,
+           "duration_ms": 84.0,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_009",
+           "status": null,
+           "bytes": 2233,
+           "duration_ms": 93.25,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_010",
+           "status": 200,
+           "bytes": 2370,
+           "duration_ms": null,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_011",
+           "status": 200,
+           "bytes": 2507,
+           "duration_ms": 111.75,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_012",
+           "status": 200,
+           "bytes": 2644,
+           "duration_ms": 121.0,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_013",
+           "status": 200,
+           "bytes": 2781,
+           "duration_ms": 130.25,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_014",
+           "status": 206,
+           "bytes": 2918,
+           "duration_ms": 14.5,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_015",
+           "status": 200,
+           "bytes": 3055,
+           "duration_ms": 23.75,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_016",
+           "status": 200,
+           "bytes": 3192,
+           "duration_ms": 33.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_017",
+           "status": 200,
+           "bytes": 3329,
+           "duration_ms": 42.25,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_018",
+           "status": 200,
+           "bytes": 3466,
+           "duration_ms": 51.5,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_019",
+           "status": null,
+           "bytes": 3603,
+           "duration_ms": 60.75,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_020",
+           "status": 200,
+           "bytes": 3740,
+           "duration_ms": 70.0,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_021",
+           "status": 200,
+           "bytes": 3877,
+           "duration_ms": null,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_022",
+           "status": 200,
+           "bytes": 4014,
+           "duration_ms": 88.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_023",
+           "status": 200,
+           "bytes": 4151,
+           "duration_ms": 97.75,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_024",
+           "status": 206,
+           "bytes": 4288,
+           "duration_ms": 107.0,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_025",
+           "status": 200,
+           "bytes": 4425,
+           "duration_ms": 116.25,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_026",
+           "status": 200,
+           "bytes": 4562,
+           "duration_ms": 125.5,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_027",
+           "status": 200,
+           "bytes": 4699,
+           "duration_ms": 134.75,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_028",
+           "status": 200,
+           "bytes": 4836,
+           "duration_ms": 19.0,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_029",
+           "status": null,
+           "bytes": 4973,
+           "duration_ms": 28.25,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_030",
+           "status": 200,
+           "bytes": 5110,
+           "duration_ms": 37.5,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_031",
+           "status": 200,
+           "bytes": 5247,
+           "duration_ms": 46.75,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_032",
+           "status": 200,
+           "bytes": 5384,
+           "duration_ms": null,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_033",
+           "status": 200,
+           "bytes": 5521,
+           "duration_ms": 65.25,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_034",
+           "status": 206,
+           "bytes": 5658,
+           "duration_ms": 74.5,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_035",
+           "status": 200,
+           "bytes": 5795,
+           "duration_ms": 83.75,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_036",
+           "status": 200,
+           "bytes": 5932,
+           "duration_ms": 93.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_037",
+           "status": 200,
+           "bytes": 6069,
+           "duration_ms": 102.25,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_038",
+           "status": 200,
+           "bytes": 6206,
+           "duration_ms": 111.5,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_039",
+           "status": null,
+           "bytes": 6343,
+           "duration_ms": 120.75,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_040",
+           "status": 200,
+           "bytes": 6480,
+           "duration_ms": 130.0,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_041",
+           "status": 200,
+           "bytes": 6617,
+           "duration_ms": 14.25,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_042",
+           "status": 200,
+           "bytes": 6754,
+           "duration_ms": 23.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_043",
+           "status": 200,
+           "bytes": 6891,
+           "duration_ms": null,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_044",
+           "status": 206,
+           "bytes": 7028,
+           "duration_ms": 42.0,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_045",
+           "status": 200,
+           "bytes": 7165,
+           "duration_ms": 51.25,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_046",
+           "status": 200,
+           "bytes": 7302,
+           "duration_ms": 60.5,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_047",
+           "status": 200,
+           "bytes": 7439,
+           "duration_ms": 69.75,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_048",
+           "status": 200,
+           "bytes": 7576,
+           "duration_ms": 79.0,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_049",
+           "status": null,
+           "bytes": 7713,
+           "duration_ms": 88.25,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_050",
+           "status": 200,
+           "bytes": 7850,
+           "duration_ms": 97.5,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_051",
+           "status": 200,
+           "bytes": 7987,
+           "duration_ms": 106.75,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_052",
+           "status": 200,
+           "bytes": 8124,
+           "duration_ms": 116.0,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_053",
+           "status": 200,
+           "bytes": 8261,
+           "duration_ms": 125.25,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_054",
+           "status": 206,
+           "bytes": 8398,
+           "duration_ms": null,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_055",
+           "status": 200,
+           "bytes": 8535,
+           "duration_ms": 18.75,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_056",
+           "status": 200,
+           "bytes": 8672,
+           "duration_ms": 28.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_057",
+           "status": 200,
+           "bytes": 8809,
+           "duration_ms": 37.25,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_058",
+           "status": 200,
+           "bytes": 8946,
+           "duration_ms": 46.5,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_alpha_059",
+           "status": null,
+           "bytes": 9083,
+           "duration_ms": 55.75,
+           "resource_type": "Font"
+          }
+         ]
+        }
+       ],
+       "events": [
+        {
+         "at_ms": 0.0,
+         "kind": "navigate_start",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-web-capture",
+          "version": "0.1.0"
+         },
+         "detail": "https://alpha.fixture.test/",
+         "metric_ids": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "item_id": "itm_fixture_website_beta",
+     "target": "https://beta.fixture.test/",
+     "platform": "fixture_platform",
+     "repeat_index": 1,
+     "latest_attempt_id": "att_fixture_website_beta",
+     "attempts": [
+      {
+       "attempt_id": "att_fixture_website_beta",
+       "sequence": 1,
+       "kind": "initial",
+       "retry_of_attempt_id": null,
+       "status": "completed",
+       "validity": "valid",
+       "invalid_reasons": [],
+       "playback": null,
+       "started_at": "2027-01-01T08:09:51.000Z",
+       "finished_at": "2027-01-01T08:09:59.000Z",
+       "error": null,
+       "samples": [
+        {
+         "sample_id": "smp_fixture_website_beta_00",
+         "metric_id": "website.dns_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 83.5,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_beta_01",
+         "metric_id": "website.tcp_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 105.2,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_beta_02",
+         "metric_id": "website.tls_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 99.1,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_beta_03",
+         "metric_id": "website.response_status",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 200,
+         "unit": "status_code",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_beta_04",
+         "metric_id": "website.ttfb_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 119.6,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_beta_05",
+         "metric_id": "website.transfer_bytes",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 42000,
+         "unit": "byte",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_beta_06",
+         "metric_id": "website.dom_content_loaded_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 583.3,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_beta_07",
+         "metric_id": "website.load_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 976.4,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_beta_08",
+         "metric_id": "website.fcp_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 551.2,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_beta_09",
+         "metric_id": "website.lcp_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 711.8,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_beta_10",
+         "metric_id": "website.cls",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 0.0012,
+         "unit": "score",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 4,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_beta_11",
+         "metric_id": "website.long_task_count",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 1,
+         "unit": "count",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_beta_12",
+         "metric_id": "website.long_task_total_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 191.0,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_beta_13",
+         "metric_id": "website.resource_count",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 45,
+         "unit": "count",
+         "source": {
+          "kind": "network",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_beta_14",
+         "metric_id": "website.failed_resource_count",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 0,
+         "unit": "count",
+         "source": {
+          "kind": "network",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        }
+       ],
+       "artifacts": [
+        {
+         "artifact_id": "art_fixture_website_beta",
+         "kind": "request_summary",
+         "created_at": "2027-01-01T08:09:59.000Z",
+         "captured_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         },
+         "visibility": "user",
+         "media_type": null,
+         "storage_key": null,
+         "size_bytes": null,
+         "sha256": null,
+         "requests": [
+          {
+           "request_id": "req_fixture_website_beta_000",
+           "status": 200,
+           "bytes": 1000,
+           "duration_ms": 10.0,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_beta_001",
+           "status": 200,
+           "bytes": 1137,
+           "duration_ms": 19.25,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_beta_002",
+           "status": 200,
+           "bytes": 1274,
+           "duration_ms": 28.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_beta_003",
+           "status": 200,
+           "bytes": 1411,
+           "duration_ms": 37.75,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_beta_004",
+           "status": 206,
+           "bytes": 1548,
+           "duration_ms": 47.0,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_beta_005",
+           "status": 200,
+           "bytes": 1685,
+           "duration_ms": 56.25,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_beta_006",
+           "status": 200,
+           "bytes": 1822,
+           "duration_ms": 65.5,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_beta_007",
+           "status": 200,
+           "bytes": 1959,
+           "duration_ms": 74.75,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_beta_008",
+           "status": 200,
+           "bytes": 2096,
+           "duration_ms": 84.0,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_beta_009",
+           "status": null,
+           "bytes": 2233,
+           "duration_ms": 93.25,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_beta_010",
+           "status": 200,
+           "bytes": 2370,
+           "duration_ms": null,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_beta_011",
+           "status": 200,
+           "bytes": 2507,
+           "duration_ms": 111.75,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_beta_012",
+           "status": 200,
+           "bytes": 2644,
+           "duration_ms": 121.0,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_beta_013",
+           "status": 200,
+           "bytes": 2781,
+           "duration_ms": 130.25,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_beta_014",
+           "status": 206,
+           "bytes": 2918,
+           "duration_ms": 14.5,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_beta_015",
+           "status": 200,
+           "bytes": 3055,
+           "duration_ms": 23.75,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_beta_016",
+           "status": 200,
+           "bytes": 3192,
+           "duration_ms": 33.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_beta_017",
+           "status": 200,
+           "bytes": 3329,
+           "duration_ms": 42.25,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_beta_018",
+           "status": 200,
+           "bytes": 3466,
+           "duration_ms": 51.5,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_beta_019",
+           "status": null,
+           "bytes": 3603,
+           "duration_ms": 60.75,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_beta_020",
+           "status": 200,
+           "bytes": 3740,
+           "duration_ms": 70.0,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_beta_021",
+           "status": 200,
+           "bytes": 3877,
+           "duration_ms": null,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_beta_022",
+           "status": 200,
+           "bytes": 4014,
+           "duration_ms": 88.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_beta_023",
+           "status": 200,
+           "bytes": 4151,
+           "duration_ms": 97.75,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_beta_024",
+           "status": 206,
+           "bytes": 4288,
+           "duration_ms": 107.0,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_beta_025",
+           "status": 200,
+           "bytes": 4425,
+           "duration_ms": 116.25,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_beta_026",
+           "status": 200,
+           "bytes": 4562,
+           "duration_ms": 125.5,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_beta_027",
+           "status": 200,
+           "bytes": 4699,
+           "duration_ms": 134.75,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_beta_028",
+           "status": 200,
+           "bytes": 4836,
+           "duration_ms": 19.0,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_beta_029",
+           "status": null,
+           "bytes": 4973,
+           "duration_ms": 28.25,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_beta_030",
+           "status": 200,
+           "bytes": 5110,
+           "duration_ms": 37.5,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_beta_031",
+           "status": 200,
+           "bytes": 5247,
+           "duration_ms": 46.75,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_beta_032",
+           "status": 200,
+           "bytes": 5384,
+           "duration_ms": null,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_beta_033",
+           "status": 200,
+           "bytes": 5521,
+           "duration_ms": 65.25,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_beta_034",
+           "status": 206,
+           "bytes": 5658,
+           "duration_ms": 74.5,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_beta_035",
+           "status": 200,
+           "bytes": 5795,
+           "duration_ms": 83.75,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_beta_036",
+           "status": 200,
+           "bytes": 5932,
+           "duration_ms": 93.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_beta_037",
+           "status": 200,
+           "bytes": 6069,
+           "duration_ms": 102.25,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_beta_038",
+           "status": 200,
+           "bytes": 6206,
+           "duration_ms": 111.5,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_beta_039",
+           "status": null,
+           "bytes": 6343,
+           "duration_ms": 120.75,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_beta_040",
+           "status": 200,
+           "bytes": 6480,
+           "duration_ms": 130.0,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_beta_041",
+           "status": 200,
+           "bytes": 6617,
+           "duration_ms": 14.25,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_beta_042",
+           "status": 200,
+           "bytes": 6754,
+           "duration_ms": 23.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_beta_043",
+           "status": 200,
+           "bytes": 6891,
+           "duration_ms": null,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_beta_044",
+           "status": 206,
+           "bytes": 7028,
+           "duration_ms": 42.0,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_beta_045",
+           "status": 200,
+           "bytes": 7165,
+           "duration_ms": 51.25,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_beta_046",
+           "status": 200,
+           "bytes": 7302,
+           "duration_ms": 60.5,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_beta_047",
+           "status": 200,
+           "bytes": 7439,
+           "duration_ms": 69.75,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_beta_048",
+           "status": 200,
+           "bytes": 7576,
+           "duration_ms": 79.0,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_beta_049",
+           "status": null,
+           "bytes": 7713,
+           "duration_ms": 88.25,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_beta_050",
+           "status": 200,
+           "bytes": 7850,
+           "duration_ms": 97.5,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_beta_051",
+           "status": 200,
+           "bytes": 7987,
+           "duration_ms": 106.75,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_beta_052",
+           "status": 200,
+           "bytes": 8124,
+           "duration_ms": 116.0,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_beta_053",
+           "status": 200,
+           "bytes": 8261,
+           "duration_ms": 125.25,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_beta_054",
+           "status": 206,
+           "bytes": 8398,
+           "duration_ms": null,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_beta_055",
+           "status": 200,
+           "bytes": 8535,
+           "duration_ms": 18.75,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_beta_056",
+           "status": 200,
+           "bytes": 8672,
+           "duration_ms": 28.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_beta_057",
+           "status": 200,
+           "bytes": 8809,
+           "duration_ms": 37.25,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_beta_058",
+           "status": 200,
+           "bytes": 8946,
+           "duration_ms": 46.5,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_beta_059",
+           "status": null,
+           "bytes": 9083,
+           "duration_ms": 55.75,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_beta_060",
+           "status": 200,
+           "bytes": 9220,
+           "duration_ms": 65.0,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_beta_061",
+           "status": 200,
+           "bytes": 9357,
+           "duration_ms": 74.25,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_beta_062",
+           "status": 200,
+           "bytes": 9494,
+           "duration_ms": 83.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_beta_063",
+           "status": 200,
+           "bytes": 9631,
+           "duration_ms": 92.75,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_beta_064",
+           "status": 206,
+           "bytes": 9768,
+           "duration_ms": 102.0,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_beta_065",
+           "status": 200,
+           "bytes": 9905,
+           "duration_ms": null,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_beta_066",
+           "status": 200,
+           "bytes": 10042,
+           "duration_ms": 120.5,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_beta_067",
+           "status": 200,
+           "bytes": 10179,
+           "duration_ms": 129.75,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_beta_068",
+           "status": 200,
+           "bytes": 10316,
+           "duration_ms": 14.0,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_beta_069",
+           "status": null,
+           "bytes": 10453,
+           "duration_ms": 23.25,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_beta_070",
+           "status": 200,
+           "bytes": 10590,
+           "duration_ms": 32.5,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_beta_071",
+           "status": 200,
+           "bytes": 10727,
+           "duration_ms": 41.75,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_beta_072",
+           "status": 200,
+           "bytes": 10864,
+           "duration_ms": 51.0,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_beta_073",
+           "status": 200,
+           "bytes": 11001,
+           "duration_ms": 60.25,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_beta_074",
+           "status": 206,
+           "bytes": 11138,
+           "duration_ms": 69.5,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_beta_075",
+           "status": 200,
+           "bytes": 11275,
+           "duration_ms": 78.75,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_beta_076",
+           "status": 200,
+           "bytes": 11412,
+           "duration_ms": null,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_beta_077",
+           "status": 200,
+           "bytes": 11549,
+           "duration_ms": 97.25,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_beta_078",
+           "status": 200,
+           "bytes": 11686,
+           "duration_ms": 106.5,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_beta_079",
+           "status": null,
+           "bytes": 11823,
+           "duration_ms": 115.75,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_beta_080",
+           "status": 200,
+           "bytes": 11960,
+           "duration_ms": 125.0,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_beta_081",
+           "status": 200,
+           "bytes": 12097,
+           "duration_ms": 134.25,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_beta_082",
+           "status": 200,
+           "bytes": 12234,
+           "duration_ms": 18.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_beta_083",
+           "status": 200,
+           "bytes": 12371,
+           "duration_ms": 27.75,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_beta_084",
+           "status": 206,
+           "bytes": 12508,
+           "duration_ms": 37.0,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_beta_085",
+           "status": 200,
+           "bytes": 12645,
+           "duration_ms": 46.25,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_beta_086",
+           "status": 200,
+           "bytes": 12782,
+           "duration_ms": 55.5,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_beta_087",
+           "status": 200,
+           "bytes": 12919,
+           "duration_ms": null,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_beta_088",
+           "status": 200,
+           "bytes": 13056,
+           "duration_ms": 74.0,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_beta_089",
+           "status": null,
+           "bytes": 13193,
+           "duration_ms": 83.25,
+           "resource_type": "Font"
+          }
+         ]
+        }
+       ],
+       "events": [
+        {
+         "at_ms": 0.0,
+         "kind": "navigate_start",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-web-capture",
+          "version": "0.1.0"
+         },
+         "detail": "https://beta.fixture.test/",
+         "metric_ids": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "item_id": "itm_fixture_website_gamma",
+     "target": "https://gamma.fixture.test/",
+     "platform": "fixture_platform",
+     "repeat_index": 1,
+     "latest_attempt_id": "att_fixture_website_gamma",
+     "attempts": [
+      {
+       "attempt_id": "att_fixture_website_gamma",
+       "sequence": 1,
+       "kind": "initial",
+       "retry_of_attempt_id": null,
+       "status": "completed",
+       "validity": "valid",
+       "invalid_reasons": [],
+       "playback": null,
+       "started_at": "2027-01-01T08:09:51.000Z",
+       "finished_at": "2027-01-01T08:09:59.000Z",
+       "error": null,
+       "samples": [
+        {
+         "sample_id": "smp_fixture_website_gamma_00",
+         "metric_id": "website.dns_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 155.5,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_gamma_01",
+         "metric_id": "website.tcp_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 177.2,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_gamma_02",
+         "metric_id": "website.tls_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 171.1,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_gamma_03",
+         "metric_id": "website.response_status",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 200,
+         "unit": "status_code",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_gamma_04",
+         "metric_id": "website.ttfb_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 191.6,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_gamma_05",
+         "metric_id": "website.transfer_bytes",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 42000,
+         "unit": "byte",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_gamma_06",
+         "metric_id": "website.dom_content_loaded_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 655.3,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_gamma_07",
+         "metric_id": "website.load_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 1048.4,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_gamma_08",
+         "metric_id": "website.fcp_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 623.2,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_gamma_09",
+         "metric_id": "website.lcp_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 783.8,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_gamma_10",
+         "metric_id": "website.cls",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 0.0012,
+         "unit": "score",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 4,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_gamma_11",
+         "metric_id": "website.long_task_count",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 1,
+         "unit": "count",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_gamma_12",
+         "metric_id": "website.long_task_total_ms",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 263.0,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_gamma_13",
+         "metric_id": "website.resource_count",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 45,
+         "unit": "count",
+         "source": {
+          "kind": "network",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_gamma_14",
+         "metric_id": "website.failed_resource_count",
+         "definition_version": "1.0.0",
+         "status": "observed",
+         "value": 0,
+         "unit": "count",
+         "source": {
+          "kind": "network",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         }
+        }
+       ],
+       "artifacts": [
+        {
+         "artifact_id": "art_fixture_website_gamma",
+         "kind": "request_summary",
+         "created_at": "2027-01-01T08:09:59.000Z",
+         "captured_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:59.000Z"
+         },
+         "visibility": "user",
+         "media_type": null,
+         "storage_key": null,
+         "size_bytes": null,
+         "sha256": null,
+         "requests": [
+          {
+           "request_id": "req_fixture_website_gamma_000",
+           "status": 200,
+           "bytes": 1000,
+           "duration_ms": 10.0,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_001",
+           "status": 200,
+           "bytes": 1137,
+           "duration_ms": 19.25,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_002",
+           "status": 200,
+           "bytes": 1274,
+           "duration_ms": 28.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_003",
+           "status": 200,
+           "bytes": 1411,
+           "duration_ms": 37.75,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_004",
+           "status": 206,
+           "bytes": 1548,
+           "duration_ms": 47.0,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_005",
+           "status": 200,
+           "bytes": 1685,
+           "duration_ms": 56.25,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_006",
+           "status": 200,
+           "bytes": 1822,
+           "duration_ms": 65.5,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_007",
+           "status": 200,
+           "bytes": 1959,
+           "duration_ms": 74.75,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_008",
+           "status": 200,
+           "bytes": 2096,
+           "duration_ms": 84.0,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_009",
+           "status": null,
+           "bytes": 2233,
+           "duration_ms": 93.25,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_010",
+           "status": 200,
+           "bytes": 2370,
+           "duration_ms": null,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_011",
+           "status": 200,
+           "bytes": 2507,
+           "duration_ms": 111.75,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_012",
+           "status": 200,
+           "bytes": 2644,
+           "duration_ms": 121.0,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_013",
+           "status": 200,
+           "bytes": 2781,
+           "duration_ms": 130.25,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_014",
+           "status": 206,
+           "bytes": 2918,
+           "duration_ms": 14.5,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_015",
+           "status": 200,
+           "bytes": 3055,
+           "duration_ms": 23.75,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_016",
+           "status": 200,
+           "bytes": 3192,
+           "duration_ms": 33.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_017",
+           "status": 200,
+           "bytes": 3329,
+           "duration_ms": 42.25,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_018",
+           "status": 200,
+           "bytes": 3466,
+           "duration_ms": 51.5,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_019",
+           "status": null,
+           "bytes": 3603,
+           "duration_ms": 60.75,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_020",
+           "status": 200,
+           "bytes": 3740,
+           "duration_ms": 70.0,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_021",
+           "status": 200,
+           "bytes": 3877,
+           "duration_ms": null,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_022",
+           "status": 200,
+           "bytes": 4014,
+           "duration_ms": 88.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_023",
+           "status": 200,
+           "bytes": 4151,
+           "duration_ms": 97.75,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_024",
+           "status": 206,
+           "bytes": 4288,
+           "duration_ms": 107.0,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_025",
+           "status": 200,
+           "bytes": 4425,
+           "duration_ms": 116.25,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_026",
+           "status": 200,
+           "bytes": 4562,
+           "duration_ms": 125.5,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_027",
+           "status": 200,
+           "bytes": 4699,
+           "duration_ms": 134.75,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_028",
+           "status": 200,
+           "bytes": 4836,
+           "duration_ms": 19.0,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_029",
+           "status": null,
+           "bytes": 4973,
+           "duration_ms": 28.25,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_030",
+           "status": 200,
+           "bytes": 5110,
+           "duration_ms": 37.5,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_031",
+           "status": 200,
+           "bytes": 5247,
+           "duration_ms": 46.75,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_032",
+           "status": 200,
+           "bytes": 5384,
+           "duration_ms": null,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_033",
+           "status": 200,
+           "bytes": 5521,
+           "duration_ms": 65.25,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_034",
+           "status": 206,
+           "bytes": 5658,
+           "duration_ms": 74.5,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_035",
+           "status": 200,
+           "bytes": 5795,
+           "duration_ms": 83.75,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_036",
+           "status": 200,
+           "bytes": 5932,
+           "duration_ms": 93.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_037",
+           "status": 200,
+           "bytes": 6069,
+           "duration_ms": 102.25,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_038",
+           "status": 200,
+           "bytes": 6206,
+           "duration_ms": 111.5,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_039",
+           "status": null,
+           "bytes": 6343,
+           "duration_ms": 120.75,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_040",
+           "status": 200,
+           "bytes": 6480,
+           "duration_ms": 130.0,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_041",
+           "status": 200,
+           "bytes": 6617,
+           "duration_ms": 14.25,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_042",
+           "status": 200,
+           "bytes": 6754,
+           "duration_ms": 23.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_043",
+           "status": 200,
+           "bytes": 6891,
+           "duration_ms": null,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_044",
+           "status": 206,
+           "bytes": 7028,
+           "duration_ms": 42.0,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_045",
+           "status": 200,
+           "bytes": 7165,
+           "duration_ms": 51.25,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_046",
+           "status": 200,
+           "bytes": 7302,
+           "duration_ms": 60.5,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_047",
+           "status": 200,
+           "bytes": 7439,
+           "duration_ms": 69.75,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_048",
+           "status": 200,
+           "bytes": 7576,
+           "duration_ms": 79.0,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_049",
+           "status": null,
+           "bytes": 7713,
+           "duration_ms": 88.25,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_050",
+           "status": 200,
+           "bytes": 7850,
+           "duration_ms": 97.5,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_051",
+           "status": 200,
+           "bytes": 7987,
+           "duration_ms": 106.75,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_052",
+           "status": 200,
+           "bytes": 8124,
+           "duration_ms": 116.0,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_053",
+           "status": 200,
+           "bytes": 8261,
+           "duration_ms": 125.25,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_054",
+           "status": 206,
+           "bytes": 8398,
+           "duration_ms": null,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_055",
+           "status": 200,
+           "bytes": 8535,
+           "duration_ms": 18.75,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_056",
+           "status": 200,
+           "bytes": 8672,
+           "duration_ms": 28.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_057",
+           "status": 200,
+           "bytes": 8809,
+           "duration_ms": 37.25,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_058",
+           "status": 200,
+           "bytes": 8946,
+           "duration_ms": 46.5,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_059",
+           "status": null,
+           "bytes": 9083,
+           "duration_ms": 55.75,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_060",
+           "status": 200,
+           "bytes": 9220,
+           "duration_ms": 65.0,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_061",
+           "status": 200,
+           "bytes": 9357,
+           "duration_ms": 74.25,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_062",
+           "status": 200,
+           "bytes": 9494,
+           "duration_ms": 83.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_063",
+           "status": 200,
+           "bytes": 9631,
+           "duration_ms": 92.75,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_064",
+           "status": 206,
+           "bytes": 9768,
+           "duration_ms": 102.0,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_065",
+           "status": 200,
+           "bytes": 9905,
+           "duration_ms": null,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_066",
+           "status": 200,
+           "bytes": 10042,
+           "duration_ms": 120.5,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_067",
+           "status": 200,
+           "bytes": 10179,
+           "duration_ms": 129.75,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_068",
+           "status": 200,
+           "bytes": 10316,
+           "duration_ms": 14.0,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_069",
+           "status": null,
+           "bytes": 10453,
+           "duration_ms": 23.25,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_070",
+           "status": 200,
+           "bytes": 10590,
+           "duration_ms": 32.5,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_071",
+           "status": 200,
+           "bytes": 10727,
+           "duration_ms": 41.75,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_072",
+           "status": 200,
+           "bytes": 10864,
+           "duration_ms": 51.0,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_073",
+           "status": 200,
+           "bytes": 11001,
+           "duration_ms": 60.25,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_074",
+           "status": 206,
+           "bytes": 11138,
+           "duration_ms": 69.5,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_075",
+           "status": 200,
+           "bytes": 11275,
+           "duration_ms": 78.75,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_076",
+           "status": 200,
+           "bytes": 11412,
+           "duration_ms": null,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_077",
+           "status": 200,
+           "bytes": 11549,
+           "duration_ms": 97.25,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_078",
+           "status": 200,
+           "bytes": 11686,
+           "duration_ms": 106.5,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_079",
+           "status": null,
+           "bytes": 11823,
+           "duration_ms": 115.75,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_080",
+           "status": 200,
+           "bytes": 11960,
+           "duration_ms": 125.0,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_081",
+           "status": 200,
+           "bytes": 12097,
+           "duration_ms": 134.25,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_082",
+           "status": 200,
+           "bytes": 12234,
+           "duration_ms": 18.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_083",
+           "status": 200,
+           "bytes": 12371,
+           "duration_ms": 27.75,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_084",
+           "status": 206,
+           "bytes": 12508,
+           "duration_ms": 37.0,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_085",
+           "status": 200,
+           "bytes": 12645,
+           "duration_ms": 46.25,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_086",
+           "status": 200,
+           "bytes": 12782,
+           "duration_ms": 55.5,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_087",
+           "status": 200,
+           "bytes": 12919,
+           "duration_ms": null,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_088",
+           "status": 200,
+           "bytes": 13056,
+           "duration_ms": 74.0,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_089",
+           "status": null,
+           "bytes": 13193,
+           "duration_ms": 83.25,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_090",
+           "status": 200,
+           "bytes": 13330,
+           "duration_ms": 92.5,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_091",
+           "status": 200,
+           "bytes": 13467,
+           "duration_ms": 101.75,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_092",
+           "status": 200,
+           "bytes": 13604,
+           "duration_ms": 111.0,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_093",
+           "status": 200,
+           "bytes": 13741,
+           "duration_ms": 120.25,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_094",
+           "status": 206,
+           "bytes": 13878,
+           "duration_ms": 129.5,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_095",
+           "status": 200,
+           "bytes": 14015,
+           "duration_ms": 13.75,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_096",
+           "status": 200,
+           "bytes": 14152,
+           "duration_ms": 23.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_097",
+           "status": 200,
+           "bytes": 14289,
+           "duration_ms": 32.25,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_098",
+           "status": 200,
+           "bytes": 14426,
+           "duration_ms": null,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_099",
+           "status": null,
+           "bytes": 14563,
+           "duration_ms": 50.75,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_100",
+           "status": 200,
+           "bytes": 14700,
+           "duration_ms": 60.0,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_101",
+           "status": 200,
+           "bytes": 14837,
+           "duration_ms": 69.25,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_102",
+           "status": 200,
+           "bytes": 14974,
+           "duration_ms": 78.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_103",
+           "status": 200,
+           "bytes": 15111,
+           "duration_ms": 87.75,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_104",
+           "status": 206,
+           "bytes": 15248,
+           "duration_ms": 97.0,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_105",
+           "status": 200,
+           "bytes": 15385,
+           "duration_ms": 106.25,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_106",
+           "status": 200,
+           "bytes": 15522,
+           "duration_ms": 115.5,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_107",
+           "status": 200,
+           "bytes": 15659,
+           "duration_ms": 124.75,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_108",
+           "status": 200,
+           "bytes": 15796,
+           "duration_ms": 134.0,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_109",
+           "status": null,
+           "bytes": 15933,
+           "duration_ms": null,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_110",
+           "status": 200,
+           "bytes": 16070,
+           "duration_ms": 27.5,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_111",
+           "status": 200,
+           "bytes": 16207,
+           "duration_ms": 36.75,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_112",
+           "status": 200,
+           "bytes": 16344,
+           "duration_ms": 46.0,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_113",
+           "status": 200,
+           "bytes": 16481,
+           "duration_ms": 55.25,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_114",
+           "status": 206,
+           "bytes": 16618,
+           "duration_ms": 64.5,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_115",
+           "status": 200,
+           "bytes": 16755,
+           "duration_ms": 73.75,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_116",
+           "status": 200,
+           "bytes": 16892,
+           "duration_ms": 83.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_117",
+           "status": 200,
+           "bytes": 17029,
+           "duration_ms": 92.25,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_118",
+           "status": 200,
+           "bytes": 17166,
+           "duration_ms": 101.5,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_119",
+           "status": null,
+           "bytes": 17303,
+           "duration_ms": 110.75,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_120",
+           "status": 200,
+           "bytes": 17440,
+           "duration_ms": null,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_121",
+           "status": 200,
+           "bytes": 17577,
+           "duration_ms": 129.25,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_122",
+           "status": 200,
+           "bytes": 17714,
+           "duration_ms": 13.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_123",
+           "status": 200,
+           "bytes": 17851,
+           "duration_ms": 22.75,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_124",
+           "status": 206,
+           "bytes": 17988,
+           "duration_ms": 32.0,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_125",
+           "status": 200,
+           "bytes": 18125,
+           "duration_ms": 41.25,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_126",
+           "status": 200,
+           "bytes": 18262,
+           "duration_ms": 50.5,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_127",
+           "status": 200,
+           "bytes": 18399,
+           "duration_ms": 59.75,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_128",
+           "status": 200,
+           "bytes": 18536,
+           "duration_ms": 69.0,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_129",
+           "status": null,
+           "bytes": 18673,
+           "duration_ms": 78.25,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_130",
+           "status": 200,
+           "bytes": 18810,
+           "duration_ms": 87.5,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_131",
+           "status": 200,
+           "bytes": 18947,
+           "duration_ms": null,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_132",
+           "status": 200,
+           "bytes": 19084,
+           "duration_ms": 106.0,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_133",
+           "status": 200,
+           "bytes": 19221,
+           "duration_ms": 115.25,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_134",
+           "status": 206,
+           "bytes": 19358,
+           "duration_ms": 124.5,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_135",
+           "status": 200,
+           "bytes": 19495,
+           "duration_ms": 133.75,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_136",
+           "status": 200,
+           "bytes": 19632,
+           "duration_ms": 18.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_137",
+           "status": 200,
+           "bytes": 19769,
+           "duration_ms": 27.25,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_138",
+           "status": 200,
+           "bytes": 19906,
+           "duration_ms": 36.5,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_139",
+           "status": null,
+           "bytes": 20043,
+           "duration_ms": 45.75,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_140",
+           "status": 200,
+           "bytes": 20180,
+           "duration_ms": 55.0,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_141",
+           "status": 200,
+           "bytes": 20317,
+           "duration_ms": 64.25,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_142",
+           "status": 200,
+           "bytes": 20454,
+           "duration_ms": null,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_143",
+           "status": 200,
+           "bytes": 20591,
+           "duration_ms": 82.75,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_144",
+           "status": 206,
+           "bytes": 20728,
+           "duration_ms": 92.0,
+           "resource_type": "Font"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_145",
+           "status": 200,
+           "bytes": 20865,
+           "duration_ms": 101.25,
+           "resource_type": "Stylesheet"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_146",
+           "status": 200,
+           "bytes": 21002,
+           "duration_ms": 110.5,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_147",
+           "status": 200,
+           "bytes": 21139,
+           "duration_ms": 119.75,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_148",
+           "status": 200,
+           "bytes": 21276,
+           "duration_ms": 129.0,
+           "resource_type": "XHR"
+          },
+          {
+           "request_id": "req_fixture_website_gamma_149",
+           "status": null,
+           "bytes": 21413,
+           "duration_ms": 13.25,
+           "resource_type": "Font"
+          }
+         ]
+        }
+       ],
+       "events": [
+        {
+         "at_ms": 0.0,
+         "kind": "navigate_start",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-web-capture",
+          "version": "0.1.0"
+         },
+         "detail": "https://gamma.fixture.test/",
+         "metric_ids": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "item_id": "itm_fixture_website_delta",
+     "target": "https://delta.fixture.test/",
+     "platform": "fixture_platform",
+     "repeat_index": 1,
+     "latest_attempt_id": "att_fixture_website_delta",
+     "attempts": [
+      {
+       "attempt_id": "att_fixture_website_delta",
+       "sequence": 1,
+       "kind": "initial",
+       "retry_of_attempt_id": null,
+       "status": "failed",
+       "validity": "valid",
+       "invalid_reasons": [],
+       "playback": null,
+       "started_at": "2027-01-01T08:09:51.000Z",
+       "finished_at": "2027-01-01T08:09:52.000Z",
+       "error": {
+        "code": "unknown",
+        "message": "测试样例：页面导航失败 net::ERR_CONNECTION_RESET"
+       },
+       "samples": [
+        {
+         "sample_id": "smp_fixture_website_delta_00",
+         "metric_id": "website.dns_ms",
+         "definition_version": "1.0.0",
+         "status": "collection_failed",
+         "value": null,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:52.000Z"
+         },
+         "reason": {
+          "code": "network_failure",
+          "message": "测试样例：网络连接被重置"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_delta_01",
+         "metric_id": "website.tcp_ms",
+         "definition_version": "1.0.0",
+         "status": "collection_failed",
+         "value": null,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:52.000Z"
+         },
+         "reason": {
+          "code": "network_failure",
+          "message": "测试样例：网络连接被重置"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_delta_02",
+         "metric_id": "website.tls_ms",
+         "definition_version": "1.0.0",
+         "status": "collection_failed",
+         "value": null,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:52.000Z"
+         },
+         "reason": {
+          "code": "network_failure",
+          "message": "测试样例：网络连接被重置"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_delta_03",
+         "metric_id": "website.response_status",
+         "definition_version": "1.0.0",
+         "status": "collection_failed",
+         "value": null,
+         "unit": "status_code",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:52.000Z"
+         },
+         "reason": {
+          "code": "network_failure",
+          "message": "测试样例：网络连接被重置"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_delta_04",
+         "metric_id": "website.ttfb_ms",
+         "definition_version": "1.0.0",
+         "status": "collection_failed",
+         "value": null,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:52.000Z"
+         },
+         "reason": {
+          "code": "network_failure",
+          "message": "测试样例：网络连接被重置"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_delta_05",
+         "metric_id": "website.transfer_bytes",
+         "definition_version": "1.0.0",
+         "status": "collection_failed",
+         "value": null,
+         "unit": "byte",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:52.000Z"
+         },
+         "reason": {
+          "code": "network_failure",
+          "message": "测试样例：网络连接被重置"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_delta_06",
+         "metric_id": "website.dom_content_loaded_ms",
+         "definition_version": "1.0.0",
+         "status": "collection_failed",
+         "value": null,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:52.000Z"
+         },
+         "reason": {
+          "code": "network_failure",
+          "message": "测试样例：网络连接被重置"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_delta_07",
+         "metric_id": "website.load_ms",
+         "definition_version": "1.0.0",
+         "status": "collection_failed",
+         "value": null,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:52.000Z"
+         },
+         "reason": {
+          "code": "network_failure",
+          "message": "测试样例：网络连接被重置"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_delta_08",
+         "metric_id": "website.fcp_ms",
+         "definition_version": "1.0.0",
+         "status": "collection_failed",
+         "value": null,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:52.000Z"
+         },
+         "reason": {
+          "code": "network_failure",
+          "message": "测试样例：网络连接被重置"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_delta_09",
+         "metric_id": "website.lcp_ms",
+         "definition_version": "1.0.0",
+         "status": "collection_failed",
+         "value": null,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:52.000Z"
+         },
+         "reason": {
+          "code": "network_failure",
+          "message": "测试样例：网络连接被重置"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_delta_10",
+         "metric_id": "website.cls",
+         "definition_version": "1.0.0",
+         "status": "collection_failed",
+         "value": null,
+         "unit": "score",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 4,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:52.000Z"
+         },
+         "reason": {
+          "code": "network_failure",
+          "message": "测试样例：网络连接被重置"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_delta_11",
+         "metric_id": "website.long_task_count",
+         "definition_version": "1.0.0",
+         "status": "collection_failed",
+         "value": null,
+         "unit": "count",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:52.000Z"
+         },
+         "reason": {
+          "code": "network_failure",
+          "message": "测试样例：网络连接被重置"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_delta_12",
+         "metric_id": "website.long_task_total_ms",
+         "definition_version": "1.0.0",
+         "status": "collection_failed",
+         "value": null,
+         "unit": "ms",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:52.000Z"
+         },
+         "reason": {
+          "code": "network_failure",
+          "message": "测试样例：网络连接被重置"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_delta_13",
+         "metric_id": "website.resource_count",
+         "definition_version": "1.0.0",
+         "status": "collection_failed",
+         "value": null,
+         "unit": "count",
+         "source": {
+          "kind": "network",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:52.000Z"
+         },
+         "reason": {
+          "code": "network_failure",
+          "message": "测试样例：网络连接被重置"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_website_delta_14",
+         "metric_id": "website.failed_resource_count",
+         "definition_version": "1.0.0",
+         "status": "collection_failed",
+         "value": null,
+         "unit": "count",
+         "source": {
+          "kind": "network",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T08:09:51.000Z",
+          "ended_at": "2027-01-01T08:09:52.000Z"
+         },
+         "reason": {
+          "code": "network_failure",
+          "message": "测试样例：网络连接被重置"
+         }
+        }
+       ],
+       "artifacts": [],
+       "events": [
+        {
+         "at_ms": 0.0,
+         "kind": "navigate_start",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-web-capture",
+          "version": "0.1.0"
+         },
+         "detail": "https://delta.fixture.test/",
+         "metric_ids": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

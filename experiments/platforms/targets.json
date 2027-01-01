@@ -1,0 +1,139 @@
+{
+  "targets": [
+    {
+      "id": "youtube-watch",
+      "platform": "youtube",
+      "kind": "platform",
+      "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "play": false,
+      "loadTimeoutMs": 25000,
+      "settleMs": 6000,
+      "description": "Blender Foundation 官方 Big Buck Bunny 60fps 4K 公开视频页"
+    },
+    {
+      "id": "bilibili-video",
+      "platform": "bilibili",
+      "kind": "platform",
+      "url": "https://www.bilibili.com/video/av115060127046689/",
+      "play": false,
+      "loadTimeoutMs": 30000,
+      "settleMs": 8000,
+      "description": "原神官方账号公开视频页"
+    },
+    {
+      "id": "qq-video",
+      "platform": "qq",
+      "kind": "platform",
+      "url": "https://v.qq.com/x/cover/mzc00200dz1cimd/c4101itu1kj.html",
+      "play": false,
+      "loadTimeoutMs": 30000,
+      "settleMs": 8000,
+      "description": "腾讯视频《假面骑士ZZZ》公开预告页"
+    },
+    {
+      "id": "youku-video",
+      "platform": "youku",
+      "kind": "platform",
+      "url": "https://v.youku.com/v_show/id_XNjUyMDA4NjkwMA==.html",
+      "play": false,
+      "loadTimeoutMs": 30000,
+      "settleMs": 8000,
+      "description": "优酷《新闻30分 2026》公开新闻视频页"
+    },
+    {
+      "id": "youku-vip-course",
+      "platform": "youku",
+      "kind": "platform",
+      "url": "https://v.youku.com/v_show/id_XNjUzNzg3ODU1Ng==.html",
+      "play": false,
+      "loadTimeoutMs": 30000,
+      "settleMs": 8000,
+      "description": "优酷乐学VIP专享课程页，用于区分内容会员限制与页面可访问性"
+    },
+    {
+      "id": "mgtv-video",
+      "platform": "mgtv",
+      "kind": "platform",
+      "url": "https://www.mgtv.com/b/325153/4481541.html",
+      "play": false,
+      "loadTimeoutMs": 30000,
+      "settleMs": 8000,
+      "description": "芒果TV《我是未来 第二季》公开节目页"
+    },
+    {
+      "id": "sohu-video",
+      "platform": "sohu",
+      "kind": "platform",
+      "url": "https://tv.sohu.com/v/dXMvNDA2NTUwNjM2Lzc1ODU1NzY0MS5zaHRtbA==.html",
+      "play": false,
+      "loadTimeoutMs": 30000,
+      "settleMs": 8000,
+      "description": "搜狐视频公开科普视频页"
+    },
+    {
+      "id": "pptv-video",
+      "platform": "pptv",
+      "kind": "platform",
+      "url": "https://v.pptv.com/show/02lDwSmPicz2gHoY.html",
+      "play": false,
+      "loadTimeoutMs": 30000,
+      "settleMs": 8000,
+      "description": "PP视频《爱来的刚好》公开电视剧页"
+    },
+    {
+      "id": "netflix-home",
+      "platform": "netflix",
+      "kind": "platform",
+      "url": "https://www.netflix.com/",
+      "play": false,
+      "detectOnly": true,
+      "loadTimeoutMs": 20000,
+      "settleMs": 5000,
+      "description": "仓库将 netflix 配置为 detect_only=true；正式引擎在该模式下不启动浏览器，本项为浏览器首页对照访问"
+    },
+    {
+      "id": "mp4-direct",
+      "platform": "html5",
+      "kind": "direct",
+      "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+      "play": true,
+      "loadTimeoutMs": 20000,
+      "settleMs": 3000,
+      "playMs": 8000,
+      "description": "MDN CC0 公开 MP4 直链，Chrome 原生媒体文档"
+    },
+    {
+      "id": "html5-harness",
+      "platform": "html5",
+      "kind": "harness",
+      "url": "harness:html5.html",
+      "play": true,
+      "loadTimeoutMs": 20000,
+      "settleMs": 3000,
+      "playMs": 8000,
+      "description": "本地 HTML5 video 元素加载 MDN CC0 MP4"
+    },
+    {
+      "id": "hls-harness",
+      "platform": "hls",
+      "kind": "harness",
+      "url": "harness:hls.html",
+      "play": true,
+      "loadTimeoutMs": 30000,
+      "settleMs": 10000,
+      "playMs": 12000,
+      "description": "本地 MSE 页面通过 hls.js 1.5.17 播放 Mux 公开 Big Buck Bunny HLS 测试流"
+    },
+    {
+      "id": "dash-harness",
+      "platform": "dash",
+      "kind": "harness",
+      "url": "harness:dash.html",
+      "play": true,
+      "loadTimeoutMs": 30000,
+      "settleMs": 12000,
+      "playMs": 12000,
+      "description": "本地 MSE 页面通过 dash.js 4.7.4 播放 Akamai 公开 Big Buck Bunny DASH 测试流"
+    }
+  ]
+}

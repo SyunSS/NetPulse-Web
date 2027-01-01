@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>视频异常详情 · NetPulse</title>
+  <script>try { const t = localStorage.getItem('np.theme'); if (t === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (_) {}</script>
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/components.css">
+  <link rel="stylesheet" href="assets/pages.css">
+  <script defer src="assets/data.js"></script>
+  <script defer src="assets/ui.js"></script>
+  <script defer src="assets/video-cases.js"></script>
+  <script defer src="assets/incident.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div id="app" class="app">
+    <aside id="sidebar" class="sidebar"></aside>
+    <button id="navScrim" class="nav-scrim" type="button" aria-label="关闭导航" hidden></button>
+    <header id="mobilebar" class="mobilebar"></header>
+    <main id="main" class="main" tabindex="-1">
+      <div class="main-inner">
+        <header class="page-head">
+          <div>
+            <h1>视频异常详情</h1>
+            <p class="page-subtitle">先说明结论与影响，再查看首帧、播放、卡顿对应的证据。</p>
+          </div>
+          <div class="page-head-actions">
+            <span class="sample-tag">示例数据</span>
+            <a id="backOverview" class="btn btn--ghost" href="index.html">返回质量概览</a>
+          </div>
+        </header>
+
+        <nav id="targetTabs" class="target-tabs" aria-label="选择示例视频目标"></nav>
+
+        <article id="incidentPanel" class="incident-panel">
+          <header class="incident-head">
+            <div>
+              <h2 id="incidentTitle" class="incident-title"></h2>
+              <div id="incidentMeta" class="incident-meta"></div>
+            </div>
+            <span id="incidentStatus"></span>
+          </header>
+          <p id="incidentVerdict" class="incident-verdict"></p>
+          <div id="keyFigures" class="key-figures"></div>
+          <div id="retests" class="retest-row"></div>
+          <div id="observations" class="obs-row"></div>
+
+          <section class="detail-section" aria-labelledby="timelineTitle">
+            <div class="section-head">
+              <div>
+                <h3 id="timelineTitle">从打开页面到本次观测结束</h3>
+                <p>分段是实际观察结果；未取得的数据保留为空，并注明原因。</p>
+              </div>
+            </div>
+            <div id="videoTimeline"></div>
+          </section>
+
+          <section class="detail-section" aria-labelledby="eventsTitle">
+            <div class="section-head">
+              <div>
+                <h3 id="eventsTitle">发生了什么</h3>
+                <p>展开事件可查看指标来源、请求、截图与日志。</p>
+              </div>
+            </div>
+            <div id="eventList" class="event-list"></div>
+          </section>
+        </article>
+        <p class="incident-foot-note">页面中的播放器画面、请求与日志均为脱敏示例，尚未连接真实采集结果。</p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

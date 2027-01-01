@@ -3,10 +3,15 @@ backend/target/
 backend/data/
 backend/storage/
 storage/
+data/
+logs/
 
 # Node
 frontend/node_modules/
 frontend/dist/
+frontend-dist/
+deliverables/
+frontend/screenshots/
 
 # IDE
 .vscode/
@@ -14,3 +19,16 @@ frontend/dist/
 
 # OS
 .DS_Store
+
+# 本地工具链与测试产物
+.tools/
+.pnpm-store/
+backend/src/capture/video/_harness/
+experiments/browser/vendor/
+experiments/platforms/.profiles/
+experiments/*/results/
+experiments/browser/rust-sandbox/
+benchmarks/v2-results/
+benchmarks/results/
+
+config/config.toml

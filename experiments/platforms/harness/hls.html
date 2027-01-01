@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>NetPulse HLS probe</title>
+  <style>
+    body { margin: 0; background: #101418; color: #d8dee9; font: 14px sans-serif; }
+    main { padding: 24px; }
+    video { width: 960px; max-width: 100%; background: #000; }
+    .error { color: #f28b82; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>HLS via hls.js</h1>
+    <video id="video" controls muted playsinline></video>
+    <p id="status">loading</p>
+    <script src="vendor/hls.min.js"></script>
+    <script>
+      const video = document.getElementById('video');
+      const status = document.getElementById('status');
+      const source = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
+      window.__netpulseHarness = { ready: false, error: null };
+
+      if (window.Hls && Hls.isSupported()) {
+        const hls = new Hls();
+        hls.on(Hls.Events.ERROR, (_event, data) => {
+          if (data.fatal) {
+            window.__netpulseHarness.error = data.type + ': ' + data.details;
+            status.textContent = 'hls.js error: ' + data.type + ': ' + data.details;
+            status.className = 'error';
+          }
+        });
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          window.__netpulseHarness.ready = true;
+          status.textContent = 'manifest parsed';
+        });
+        hls.loadSource(source);
+        hls.attachMedia(video);
+        window.__netpulseHarness.engine = 'hls.js';
+      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = source;
+        window.__netpulseHarness.engine = 'native-hls';
+      } else {
+        window.__netpulseHarness.error = 'HLS unsupported';
+        status.textContent = 'HLS unsupported';
+        status.className = 'error';
+      }
+    </script>
+  </main>
+</body>
+</html>

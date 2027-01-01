@@ -1,9 +1,14 @@
 pub mod admin;
 pub mod auth;
+pub mod login_browser;
 pub mod metrics;
 pub mod plan;
+pub mod plan_v2;
 pub mod task;
+pub mod v2;
 pub mod ws;
+
+use std::sync::Arc;
 
 use axum::{
     extract::{Extension, State},
@@ -16,9 +21,20 @@ use tracing::info;
 use crate::services::auth_service::{AuthService, Claims};
 use crate::services::task_service::TaskService;
 use crate::utils::response::{ok, AppError, AppState};
+use crate::login_browser::{LoginBrowserConfig, LoginBrowserManager};
 
 /// 构建所有 API 路由
 pub fn build_router(state: AppState) -> Router {
+    let manager = Arc::new(LoginBrowserManager::new(
+        LoginBrowserConfig::from_app_config(&state.config),
+    ));
+    build_router_with_login_browser(state, manager)
+}
+
+pub fn build_router_with_login_browser(
+    state: AppState,
+    login_browser: Arc<LoginBrowserManager>,
+) -> Router {
     // 需要认证的路由
     let protected_routes = Router::new()
         .nest("/api/task", task::task_routes())
@@ -37,9 +53,27 @@ pub fn build_router(state: AppState) -> Router {
         .nest("/api/auth", auth::auth_routes())
         .nest("/api/ws", ws::ws_routes());
 
+    let v2_routes = v2::v2_routes().route_layer(middleware::from_fn_with_state(
+        state.clone(),
+        v2::auth_middleware,
+    ));
+    let plan_v2_routes = plan_v2::plan_v2_routes().route_layer(
+        middleware::from_fn_with_state(state.clone(), v2::auth_middleware),
+    );
+    let login_session_routes = login_browser::session_routes(login_browser.clone())
+        .route_layer(middleware::from_fn_with_state(
+            state.clone(),
+            v2::auth_middleware,
+        ));
+    let login_stream_routes = login_browser::stream_routes(login_browser);
+
     Router::new()
         .merge(public_routes)
         .merge(protected_routes)
+        .merge(v2_routes)
+        .merge(plan_v2_routes)
+        .merge(login_session_routes)
+        .merge(login_stream_routes)
         .with_state(state)
 }
 

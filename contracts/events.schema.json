@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:netpulse:contract:events:1.0.0",
+  "$defs": {
+    "Cursor": {"type": "string", "pattern": "^cur_[A-Za-z0-9_-]+$"},
+    "EventType": {
+      "enum": [
+        "task.created", "task.started", "task.finished", "attempt.started", "attempt.finished",
+        "sample.recorded", "artifact.recorded", "plan.run.started", "plan.run.finished"
+      ]
+    },
+    "Event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sequence", "occurred_at", "type", "task_id", "plan_id", "plan_run_id", "item_id", "attempt_id", "sample_id", "payload"],
+      "properties": {
+        "sequence": {"type": "integer", "minimum": 1},
+        "occurred_at": {"$ref": "urn:netpulse:contract:metrics:1.0.0#/$defs/Timestamp"},
+        "type": {"$ref": "#/$defs/EventType"},
+        "task_id": {"type": ["string", "null"], "pattern": "^tsk_[A-Za-z0-9][A-Za-z0-9_-]*$"},
+        "plan_id": {"type": ["string", "null"], "pattern": "^pln_[A-Za-z0-9][A-Za-z0-9_-]*$"},
+        "plan_run_id": {"type": ["string", "null"], "pattern": "^run_[A-Za-z0-9][A-Za-z0-9_-]*$"},
+        "item_id": {"type": ["string", "null"], "pattern": "^itm_[A-Za-z0-9][A-Za-z0-9_-]*$"},
+        "attempt_id": {"type": ["string", "null"], "pattern": "^att_[A-Za-z0-9][A-Za-z0-9_-]*$"},
+        "sample_id": {"type": ["string", "null"], "pattern": "^smp_[A-Za-z0-9][A-Za-z0-9_-]*$"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "error_code"],
+          "properties": {
+            "status": {"type": ["string", "null"]},
+            "error_code": {"type": ["string", "null"]}
+          }
+        }
+      }
+    },
+    "EventPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["events", "next_cursor", "has_more"],
+      "properties": {
+        "events": {"type": "array", "items": {"$ref": "#/$defs/Event"}},
+        "next_cursor": {"$ref": "#/$defs/Cursor"},
+        "has_more": {"type": "boolean"}
+      }
+    },
+    "EventsQuery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "after": {"$ref": "#/$defs/Cursor"},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 200},
+        "task_id": {"type": "string", "pattern": "^tsk_[A-Za-z0-9][A-Za-z0-9_-]*$"},
+        "plan_run_id": {"type": "string", "pattern": "^run_[A-Za-z0-9][A-Za-z0-9_-]*$"}
+      }
+    }
+  }
+}

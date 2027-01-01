@@ -1,4 +1,4 @@
-# NetPulse Web - Docker Desktop (Windows/Mac/Linux)
+# NetPulse Web - Docker Compose
 #
 # 使用方式:
 #   1. docker compose up -d
@@ -13,27 +13,27 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      # 数据目录（SQLite 数据库、截图、Excel 导出都在这里）
-      # Windows 下可改成绝对路径，如 D:/netpulse/data:/app/data
+      # 数据目录（SQLite、v1 兼容截图与导出、可选视频登录 profile）
       - ./data:/app/data
       # 日志目录
       - ./logs:/app/logs
-      # 配置目录（首次启动自动创建默认 config.toml）
+      # 配置目录（首次启动自动创建 config.toml，并写入随机 JWT 密钥）
       - ./config:/app/config
-      # 安全存储目录（视频 Cookie 加密密钥等敏感本地状态）
-      - /mnt/sata1-4/docker/Netpulse-web/storage:/app/storage
+      # 敏感存储目录（旧 Cookie 加密密钥与本地敏感状态）
+      - ./storage:/app/storage
     networks:
       - netpulse-net
     restart: unless-stopped
     environment:
       - TZ=Asia/Shanghai
-      - RUST_LOG=info,netpulse_web=debug,chromiumoxide=off
-      - CHROME_PATH=/usr/bin/chromium
-      # 容器内强制使用绝对路径
+      - RUST_LOG=info,netpulse-web=debug,tungstenite=warn
+      # 容器内使用固定路径与浏览器
       - NETPULSE__DATABASE__PATH=/app/data/netpulse.db
       - NETPULSE__STORAGE__SCREENSHOT_DIR=/app/data/screenshots
       - NETPULSE__STORAGE__EXCEL_DIR=/app/data/excel
       - NETPULSE__STORAGE__SECURE_DIR=/app/storage
+      - NETPULSE__BROWSER__PATH=/usr/bin/chromium
+      - NETPULSE__VIDEO_BROWSER__PATH=/usr/bin/chromium
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health || exit 1"]
       interval: 30s

@@ -1,79 +1,394 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { useMessage } from 'naive-ui'
+import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { authApi } from '@/api/auth'
+import { apiErrorMessage } from '@/api/http'
 import { useAuthStore } from '@/stores/auth'
+import { usePrefsStore } from '@/stores/prefs'
 
+const route = useRoute()
 const router = useRouter()
-const message = useMessage()
-const authStore = useAuthStore()
+const auth = useAuthStore()
+const prefs = usePrefsStore()
+
 const isLogin = ref(true)
 const username = ref('')
-const password = ref('')
+const credential = ref('')
 const loading = ref(false)
+const formError = ref('')
+const notice = ref('')
 
-async function handleSubmit() {
-  if (!username.value || !password.value) { message.warning('请填写用户名和密码'); return }
+const submitLabel = computed(() => {
+  if (loading.value) return isLogin.value ? '正在登录' : '正在创建账号'
+  return isLogin.value ? '登录' : '创建账号'
+})
+
+function validate(): string {
+  if (!username.value.trim()) return '请输入用户名。'
+  if (!credential.value) return '请输入密码。'
+  if (!isLogin.value) {
+    if (credential.value.length < 8) return '密码至少需要 8 个字符。'
+    if (!/[A-Z]/.test(credential.value)) return '密码需要包含至少一个大写字母。'
+    if (!/[a-z]/.test(credential.value)) return '密码需要包含至少一个小写字母。'
+    if (!/[0-9]/.test(credential.value)) return '密码需要包含至少一个数字。'
+  }
+  return ''
+}
+
+function safeRedirect(): string {
+  const target = route.query.redirect
+  if (typeof target === 'string' && target.startsWith('/') && !target.startsWith('//')) return target
+  return '/'
+}
+
+async function submit(): Promise<void> {
+  notice.value = ''
+  const problem = validate()
+  if (problem) {
+    formError.value = problem
+    return
+  }
+  formError.value = ''
   loading.value = true
   try {
     if (isLogin.value) {
-      const res = await authApi.login({ username: username.value, password: password.value })
-      authStore.setAuth(res.data.token, res.data.user)
-      message.success('登录成功')
-      router.push('/')
-    } else {
-      await authApi.register({ username: username.value, password: password.value })
-      message.success('注册成功，请登录')
-      isLogin.value = true
-      password.value = ''
+      const result = await authApi.login(username.value.trim(), credential.value)
+      auth.setAuth(result.token, result.user)
+      await router.replace(safeRedirect())
+      return
     }
-  } catch (e: unknown) {
-    message.error((e as Error).message || '操作失败')
-  } finally { loading.value = false }
+    await authApi.register(username.value.trim(), credential.value)
+    isLogin.value = true
+    credential.value = ''
+    notice.value = '账号创建成功，请使用新账号登录。'
+  } catch (error) {
+    formError.value = apiErrorMessage(error, isLogin.value ? '登录失败' : '注册失败')
+  } finally {
+    loading.value = false
+  }
+}
+
+function switchMode(): void {
+  isLogin.value = !isLogin.value
+  credential.value = ''
+  formError.value = ''
+  notice.value = ''
 }
 </script>
 
 <template>
-  <div class="login-page">
-    <div class="login-grid" aria-hidden="true"></div>
-    <div class="login-orbit orbit-one"></div><div class="login-orbit orbit-two"></div>
+  <main class="login-page">
     <section class="login-signal">
-      <div class="login-brand"><span class="brand-mark"><i></i><i></i><i></i></span><strong>NetPulse</strong></div>
-      <div class="signal-kicker"><span></span> NETWORK QUALITY OBSERVATORY</div>
-      <h1>Read the<br /><em>signal.</em></h1>
-      <p>每一次连接都有一条轨迹。用可读的遥测数据，判断网络真正发生了什么。</p>
-      <div class="terminal-card">
-        <div class="terminal-top"><span><i></i><i></i><i></i></span><small>probe://signal-room</small><b>LIVE</b></div>
-        <div class="terminal-line"><span>01</span><i>resolve</i><b>42ms</b></div>
-        <div class="terminal-line"><span>02</span><i>connect</i><b>18ms</b></div>
-        <div class="terminal-line"><span>03</span><i>first byte</i><b class="warm">86ms</b></div>
-        <div class="terminal-trace"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="login-brand">
+        <svg class="brand-glyph" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4.5" width="18" height="3.4" rx="1.7" />
+          <rect x="3" y="10.3" width="12.6" height="3.4" rx="1.7" />
+          <rect x="3" y="16.1" width="15.6" height="3.4" rx="1.7" />
+        </svg>
+        <strong>NetPulse</strong>
+      </div>
+      <p class="login-kicker">网络质量观测</p>
+      <h1>让每一次观测<br />都有据可查。</h1>
+      <p class="login-lead">统一采集网页、视频、下载与连通性数据，结论与样本分母、状态和证据逐项对应。</p>
+      <ul class="login-points">
+        <li><span>观测</span>采样失败、访问受限与未采集分别记录，不并入质量分母。</li>
+        <li><span>归因</span>从指标值回到样本、每次执行、时间线与产物。</li>
+        <li><span>口径</span>汇总只取每个目标最近一次执行，历史执行记录完整保留。</li>
+      </ul>
+      <div class="signal-board" aria-hidden="true">
+        <span v-for="index in 28" :key="index" :style="{ height: `${18 + ((index * 37) % 62)}%` }"></span>
       </div>
     </section>
-    <section class="login-card">
-      <div class="login-card-header"><span class="section-eyebrow">{{ isLogin ? 'operator access' : 'new operator' }}</span><div class="login-status"><span></span> SECURE</div></div>
-      <h2>{{ isLogin ? '进入信号室' : '创建操作员' }}</h2>
-      <p class="login-subtitle">{{ isLogin ? '登录以查看你的网络质量态势。' : '创建一个新的 NetPulse 操作员账号。' }}</p>
-      <form @submit.prevent="handleSubmit">
-        <div class="form-group"><label class="form-label" for="username">操作员名称</label><div class="input-wrap"><span>@</span><input id="username" v-model="username" type="text" placeholder="输入用户名" :disabled="loading" autocomplete="username" /></div></div>
-        <div class="form-group"><label class="form-label" for="password">访问密钥</label><div class="input-wrap"><span>⌁</span><input id="password" v-model="password" type="password" placeholder="输入密码" :disabled="loading" autocomplete="current-password" /></div></div>
-        <button class="submit-btn" type="submit" :disabled="loading"><span>{{ loading ? '验证中...' : (isLogin ? '进入信号室' : '创建账号') }}</span><b>↗</b></button>
+
+    <section class="login-card" aria-labelledby="login-title">
+      <header class="login-card-head">
+        <div>
+          <p class="login-card-kicker">{{ isLogin ? '账号登录' : '创建账号' }}</p>
+          <h2 id="login-title">{{ isLogin ? '进入质量概览' : '创建 NetPulse 账号' }}</h2>
+        </div>
+        <button class="btn btn--ghost btn--sm" type="button" :aria-label="prefs.theme === 'dark' ? '切换为浅色模式' : '切换为深色模式'" @click="prefs.toggleTheme()">
+          {{ prefs.theme === 'dark' ? '浅色' : '深色' }}
+        </button>
+      </header>
+      <p class="login-card-sub">{{ isLogin ? '使用已有账号访问任务、概览与汇报。' : '创建后即可登录；账号数据存储在当前部署实例中。' }}</p>
+
+      <form class="login-form" @submit.prevent="submit">
+        <div class="field">
+          <label class="field-label" for="login-username">用户名</label>
+          <input id="login-username" v-model="username" type="text" autocomplete="username" :disabled="loading" placeholder="输入用户名" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="login-credential">{{ isLogin ? '密码' : '密码（至少 8 位，含大小写字母与数字）' }}</label>
+          <input id="login-credential" v-model="credential" type="password" :autocomplete="isLogin ? 'current-password' : 'new-password'" :disabled="loading" placeholder="输入密码" />
+        </div>
+        <p v-if="formError" class="login-message" data-tone="fail" role="alert">{{ formError }}</p>
+        <p v-if="notice" class="login-message" data-tone="ok" role="status">{{ notice }}</p>
+        <button class="btn btn--primary login-submit" type="submit" :disabled="loading">{{ submitLabel }}</button>
       </form>
-      <button class="switch-btn" type="button" @click="isLogin = !isLogin; password = ''">{{ isLogin ? '没有操作员账号？创建一个' : '已有账号？返回登录' }} <span>→</span></button>
-      <div class="login-footer"><span>NETPULSE WEB</span><span>AUTH / 01</span><span>ENCRYPTED SESSION</span></div>
+
+      <button class="login-switch" type="button" @click="switchMode">
+        {{ isLogin ? '没有账号？创建一个' : '已有账号？返回登录' }}
+      </button>
+      <p class="login-hint">登录后可从顶部「使用说明」了解完整流程：选类型与模式、发起测试、看懂结果、处理受限与失败、导出与汇报。</p>
     </section>
-  </div>
+  </main>
 </template>
 
 <style scoped>
-.login-page { position: relative; display: grid; grid-template-columns: minmax(320px, 1fr) minmax(380px, 470px); align-items: center; gap: clamp(40px, 9vw, 140px); min-height: 100vh; overflow: hidden; padding: 54px clamp(28px, 8vw, 140px); background: #08111f; color: #edf6ff; }.login-grid { position: absolute; inset: 0; opacity: .7; background-image: linear-gradient(rgba(97,231,210,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(97,231,210,.045) 1px, transparent 1px); background-size: 42px 42px; mask-image: linear-gradient(90deg, black, transparent 82%); }.login-orbit { position: absolute; border: 1px solid rgba(97,231,210,.12); border-radius: 50%; pointer-events: none; }.orbit-one { top: -20%; left: 30%; width: 720px; height: 720px; }.orbit-two { top: -6%; left: 37%; width: 500px; height: 500px; border-color: rgba(136,169,255,.1); }.login-signal, .login-card { position: relative; z-index: 1; }.login-signal { max-width: 570px; justify-self: end; }.login-brand { display: flex; align-items: center; gap: 11px; color: #edf6ff; font-family: var(--font-display); font-size: 18px; }.brand-mark { display: flex; align-items: flex-end; gap: 3px; width: 26px; height: 26px; padding: 4px; border: 1px solid rgba(97,231,210,.45); border-radius: 7px; background: rgba(97,231,210,.08); }.brand-mark i { display: block; width: 3px; border-radius: 2px; background: #61e7d2; box-shadow: 0 0 8px rgba(97,231,210,.7); }.brand-mark i:nth-child(1) { height: 7px; opacity: .6; }.brand-mark i:nth-child(2) { height: 14px; }.brand-mark i:nth-child(3) { height: 10px; opacity: .8; }.signal-kicker { display: flex; align-items: center; gap: 8px; margin-top: clamp(70px, 12vh, 130px); color: #61e7d2; font-family: var(--font-mono); font-size: 9px; letter-spacing: .15em; }.signal-kicker span { width: 18px; height: 1px; background: #61e7d2; box-shadow: 0 0 8px #61e7d2; }.login-signal h1 { margin-top: 17px; font-family: var(--font-display); font-size: clamp(58px, 7vw, 92px); font-weight: 500; letter-spacing: -.085em; line-height: .87; }.login-signal h1 em { color: #61e7d2; font-style: normal; }.login-signal > p { max-width: 370px; margin-top: 24px; color: #9bb0c2; font-size: 14px; line-height: 1.8; }.terminal-card { width: min(100%, 420px); margin-top: 48px; padding: 15px 17px 17px; border: 1px solid rgba(136,169,201,.2); border-radius: 10px; background: rgba(15,32,50,.76); box-shadow: 0 20px 60px rgba(0,0,0,.25); }.terminal-top, .terminal-line { display: flex; align-items: center; }.terminal-top { justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid rgba(136,169,201,.14); }.terminal-top > span { display: flex; gap: 4px; }.terminal-top i { width: 5px; height: 5px; border-radius: 50%; background: #61788e; }.terminal-top i:first-child { background: #ff8a65; }.terminal-top small, .terminal-top b { color: #61788e; font-family: var(--font-mono); font-size: 8px; font-weight: 400; }.terminal-top b { color: #61e7d2; }.terminal-line { gap: 13px; padding-top: 11px; font-family: var(--font-mono); font-size: 10px; }.terminal-line span { color: #61788e; }.terminal-line i { flex: 1; color: #9bb0c2; font-style: normal; }.terminal-line b { color: #61e7d2; font-weight: 500; }.terminal-line b.warm { color: #ffb454; }.terminal-trace { display: flex; align-items: flex-end; gap: 4px; height: 24px; margin-top: 15px; padding-top: 6px; border-top: 1px solid rgba(136,169,201,.12); }.terminal-trace span { flex: 1; height: 7px; border-radius: 2px; background: #61e7d2; opacity: .34; }.terminal-trace span:nth-child(2) { height: 13px; }.terminal-trace span:nth-child(3) { height: 9px; }.terminal-trace span:nth-child(4) { height: 18px; opacity: .72; }.terminal-trace span:nth-child(5) { height: 11px; }.terminal-trace span:nth-child(6) { height: 21px; }.terminal-trace span:nth-child(7) { height: 14px; opacity: .6; }.terminal-trace span:nth-child(8) { height: 9px; }.terminal-trace span:nth-child(9) { height: 16px; opacity: .8; }
-.login-card { width: 100%; padding: clamp(27px, 4vw, 42px); border: 1px solid rgba(136,169,201,.23); border-radius: 15px; background: rgba(15,32,50,.86); box-shadow: 0 30px 80px rgba(0,0,0,.28), 0 0 0 1px rgba(97,231,210,.04); backdrop-filter: blur(18px); }.login-card-header { display: flex; align-items: center; justify-content: space-between; }.section-eyebrow { color: #61e7d2; font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; }.login-status { display: flex; align-items: center; gap: 6px; color: #61788e; font-family: var(--font-mono); font-size: 8px; letter-spacing: .08em; }.login-status span { width: 5px; height: 5px; border-radius: 50%; background: #61e7d2; box-shadow: 0 0 8px #61e7d2; }.login-card h2 { margin-top: 39px; color: #edf6ff; font-family: var(--font-display); font-size: 28px; font-weight: 600; letter-spacing: -.05em; }.login-subtitle { margin-top: 8px; color: #9bb0c2; font-size: 12px; }.login-card form { margin-top: 31px; }.form-group { margin-bottom: 17px; }.form-label { display: block; margin-bottom: 7px; color: #9bb0c2; font-family: var(--font-mono); font-size: 10px; }.input-wrap { display: flex; align-items: center; height: 44px; padding: 0 13px; border: 1px solid rgba(136,169,201,.22); border-radius: 6px; background: #0a1828; transition: border-color var(--transition-fast), box-shadow var(--transition-fast); }.input-wrap:focus-within { border-color: #61e7d2; box-shadow: 0 0 0 3px rgba(97,231,210,.1), 0 0 20px rgba(97,231,210,.08); }.input-wrap > span { width: 23px; color: #61e7d2; font-family: var(--font-mono); font-size: 14px; }.input-wrap input { width: 100%; height: 100%; border: 0; outline: 0; background: transparent; color: #edf6ff; font-size: 13px; }.input-wrap input::placeholder { color: #61788e; }.submit-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 45px; margin-top: 25px; padding: 0 15px 0 17px; border: 1px solid #61e7d2; border-radius: 6px; background: #61e7d2; color: #06201f; cursor: pointer; font-size: 12px; font-weight: 700; transition: all var(--transition-fast); }.submit-btn:hover:not(:disabled) { background: #9af5e5; box-shadow: 0 0 28px rgba(97,231,210,.2); }.submit-btn b { font-family: var(--font-mono); font-size: 16px; }.submit-btn:disabled { opacity: .55; cursor: wait; }.switch-btn { margin-top: 21px; border: 0; background: transparent; color: #9bb0c2; cursor: pointer; font-size: 11px; }.switch-btn:hover { color: #61e7d2; }.switch-btn span { margin-left: 5px; color: #61e7d2; }.login-footer { display: flex; justify-content: space-between; gap: 8px; margin-top: 41px; padding-top: 14px; border-top: 1px solid rgba(136,169,201,.14); color: #61788e; font-family: var(--font-mono); font-size: 7px; letter-spacing: .06em; }
-@media (max-width: 850px) { .login-page { grid-template-columns: 1fr; max-width: 600px; margin: 0 auto; padding: 32px 22px 42px; }.login-signal { justify-self: start; }.signal-kicker { margin-top: 65px; }.terminal-card { margin-top: 30px; }.login-card { margin-top: 12px; } }
-@media (max-width: 520px) { .login-page { display: block; min-height: 100vh; padding: 28px 16px 32px; }.login-signal h1 { font-size: 62px; }.signal-kicker { margin-top: 56px; }.login-signal > p { font-size: 13px; }.terminal-card { margin-top: 28px; }.login-card { margin-top: 22px; padding: 25px 20px; }.login-card h2 { margin-top: 31px; }.login-footer { flex-wrap: wrap; }.login-footer span:last-child { width: 100%; } }
-</style>
+.login-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(360px, 470px);
+  align-items: center;
+  gap: clamp(32px, 7vw, 120px);
+  min-height: 100vh;
+  padding: clamp(28px, 6vw, 72px) clamp(22px, 7vw, 120px);
+  background-color: var(--np-bg);
+  background-image:
+    radial-gradient(90% 70% at 88% 4%, var(--np-warm-tint), transparent 46%),
+    radial-gradient(80% 60% at 4% 96%, var(--np-accent-tint), transparent 52%),
+    linear-gradient(color-mix(in srgb, var(--np-line) 52%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--np-line) 52%, transparent) 1px, transparent 1px);
+  background-size: auto, auto, 56px 56px, 56px 56px;
+  background-position: top left, top left, -1px -1px, -1px -1px;
+}
 
-<style scoped>
-@media (max-width:760px) { .login-page { display:block; min-height:100vh; overflow-y:auto; padding:28px 18px 34px; }.login-grid { opacity:.45; mask-image:none; }.login-orbit { display:none; }.login-signal { max-width:none; }.login-brand { font-size:16px; }.signal-kicker { margin-top:38px; }.login-signal h1 { font-size:clamp(46px,17vw,70px); line-height:.92; }.login-signal > p { max-width:none; margin-top:16px; line-height:1.65; }.terminal-card { margin-top:22px; }.login-card { margin-top:20px; }.login-card h2 { margin-top:28px; }.login-card form { margin-top:24px; }.login-footer { margin-top:28px; } }
-@media (max-width:430px) { .login-page { padding:22px 14px 28px; }.terminal-card { display:none; }.login-card { padding:22px 17px; }.login-card-header { align-items:flex-start; gap:10px; flex-direction:column; }.input-wrap { height:42px; }.submit-btn { height:44px; } }
+.login-signal {
+  max-width: 640px;
+  justify-self: end;
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  letter-spacing: 0.01em;
+}
+
+.login-brand .brand-glyph {
+  width: 24px;
+  height: 24px;
+}
+
+.login-kicker {
+  margin-top: clamp(48px, 10vh, 110px);
+  color: var(--np-warm-ink);
+  font-family: var(--np-font-serif);
+  font-size: 13px;
+  letter-spacing: 0.22em;
+}
+
+.login-signal h1 {
+  margin-top: 14px;
+  font-family: var(--np-font-serif);
+  font-size: clamp(42px, 5.4vw, 74px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+.login-lead {
+  max-width: 44ch;
+  margin-top: 22px;
+  color: var(--np-ink-2);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.login-points {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 50ch;
+  margin-top: 26px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--np-ink-2);
+}
+
+.login-points li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--np-line);
+}
+
+.login-points span {
+  color: var(--np-warm-ink);
+  font-family: var(--np-font-serif);
+  font-weight: 600;
+}
+
+.signal-board {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  width: min(100%, 420px);
+  height: 64px;
+  margin-top: 30px;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--np-line-strong);
+}
+
+.signal-board span {
+  flex: 1;
+  min-width: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--np-action);
+  opacity: 0.34;
+}
+
+.signal-board span:nth-child(4n + 1) {
+  background: var(--np-warm);
+  opacity: 0.56;
+}
+
+.login-card {
+  width: 100%;
+  padding: clamp(24px, 4vw, 40px);
+  border: 1px solid var(--np-line);
+  border-radius: var(--np-r-xl);
+  background: var(--np-surface);
+  box-shadow: var(--np-shadow-card);
+}
+
+.login-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.login-card-kicker {
+  color: var(--np-warm-ink);
+  font-family: var(--np-font-serif);
+  font-size: 12.5px;
+  letter-spacing: 0.12em;
+}
+
+.login-card h2 {
+  margin-top: 8px;
+  font-family: var(--np-font-serif);
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.login-card-sub {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--np-ink-2);
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.login-message {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: var(--np-r-md);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.login-message[data-tone="fail"] {
+  background: var(--np-fail-tint);
+  color: var(--np-fail);
+}
+
+.login-message[data-tone="ok"] {
+  background: var(--np-ok-tint);
+  color: var(--np-ok);
+}
+
+.login-submit {
+  min-height: 46px;
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.login-hint {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--np-line);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--np-ink-3);
+}
+
+.login-switch {
+  margin-top: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--np-accent);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.login-switch:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .login-page {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    align-content: start;
+    padding: 30px 22px 42px;
+  }
+
+  .login-signal {
+    max-width: 600px;
+    justify-self: start;
+  }
+
+  .login-kicker {
+    margin-top: 34px;
+  }
+
+  .login-signal h1 {
+    font-size: clamp(38px, 11vw, 58px);
+  }
+
+  .signal-board {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .login-page {
+    padding: 22px 14px 30px;
+    background-size: auto, 36px 36px, 36px 36px, auto;
+  }
+
+  .login-points li {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .login-card {
+    padding: 22px 17px;
+  }
+
+  .login-card-head {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .login-card-head .btn {
+    flex: none;
+    padding: 0 8px;
+  }
+
+  .login-card h2 {
+    font-size: 23px;
+  }
+}
 </style>

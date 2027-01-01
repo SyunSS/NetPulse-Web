@@ -1,0 +1,11 @@
+{
+  "name": "netpulse-web-probe-experiments",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "run": "node run.mjs"
+  }
+}

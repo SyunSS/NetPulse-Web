@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>NetPulse DASH probe</title>
+  <style>
+    body { margin: 0; background: #101418; color: #d8dee9; font: 14px sans-serif; }
+    main { padding: 24px; }
+    video { width: 960px; max-width: 100%; background: #000; }
+    .error { color: #f28b82; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>DASH via dash.js</h1>
+    <video id="video" controls muted playsinline></video>
+    <p id="status">loading</p>
+    <script src="vendor/dash.all.min.js"></script>
+    <script>
+      const video = document.getElementById('video');
+      const status = document.getElementById('status');
+      const source = 'https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd';
+      window.__netpulseHarness = { ready: false, error: null, engine: 'dash.js' };
+
+      if (window.dashjs) {
+        const player = dashjs.MediaPlayer().create();
+        player.on('error', (event) => {
+          window.__netpulseHarness.error = String(event && event.error ? event.error.message : event);
+          status.textContent = 'dash.js error: ' + window.__netpulseHarness.error;
+          status.className = 'error';
+        });
+        player.on('streamInitialized', () => {
+          window.__netpulseHarness.ready = true;
+          status.textContent = 'stream initialized';
+        });
+        player.initialize(video, source, false);
+      } else {
+        window.__netpulseHarness.error = 'dash.js missing';
+        status.textContent = 'dash.js missing';
+        status.className = 'error';
+      }
+    </script>
+  </main>
+</body>
+</html>

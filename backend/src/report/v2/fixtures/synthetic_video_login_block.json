@@ -1,0 +1,1181 @@
+{
+ "scope": "task",
+ "scope_id": "tsk_fixture_video_login",
+ "generated_at": "2027-01-01T08:00:00.000Z",
+ "definitions": [
+  {
+   "metric_id": "video.dns_ms",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "video.tcp_ms",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "video.http_status",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "video.startup_ms",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "video.media_payload_bytes",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "video.manifest_bytes",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "video.segment_count",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "video.download_rate_bytes_per_second",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "video.rebuffer_count",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "video.rebuffer_ms",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "video.active_play_ms",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "video.rebuffer_ratio",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "video.observed_fps",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "video.dropped_frames",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "video.decoded_frames",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "video.duration_ms",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "video.width_px",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "video.height_px",
+   "version": "1.0.0"
+  },
+  {
+   "metric_id": "video.declared_bitrate_bytes_per_second",
+   "version": "1.0.0"
+  }
+ ],
+ "summary": {
+  "execution": {
+   "planned": 1,
+   "not_started": 0,
+   "running": 0,
+   "completed": 0,
+   "failed": 1,
+   "cancelled": 0
+  },
+  "completeness": {
+   "numerator": 0,
+   "denominator": 1,
+   "rate": 0.0
+  },
+  "playback": {
+   "played": 0,
+   "failed": 0,
+   "blocked": 1,
+   "not_started": 0,
+   "denominator": 0,
+   "rate": null
+  }
+ },
+ "tasks": [
+  {
+   "task": {
+    "task_id": "tsk_fixture_video_login",
+    "task_type": "video",
+    "mode": "full",
+    "target_count": 1,
+    "repeat_count": 1,
+    "max_attempts": 1,
+    "metric_ids": [
+     "video.dns_ms",
+     "video.tcp_ms",
+     "video.http_status",
+     "video.startup_ms",
+     "video.media_payload_bytes",
+     "video.manifest_bytes",
+     "video.segment_count",
+     "video.download_rate_bytes_per_second",
+     "video.rebuffer_count",
+     "video.rebuffer_ms",
+     "video.active_play_ms",
+     "video.rebuffer_ratio",
+     "video.observed_fps",
+     "video.dropped_frames",
+     "video.decoded_frames",
+     "video.duration_ms",
+     "video.width_px",
+     "video.height_px",
+     "video.declared_bitrate_bytes_per_second"
+    ],
+    "status": "completed",
+    "created_at": "2027-01-01T07:59:50.000Z",
+    "started_at": "2027-01-01T07:59:51.000Z",
+    "finished_at": "2027-01-01T08:00:00.000Z",
+    "plan_id": null,
+    "plan_run_id": null,
+    "execution": {
+     "planned": 1,
+     "not_started": 0,
+     "running": 0,
+     "completed": 0,
+     "failed": 1,
+     "cancelled": 0
+    },
+    "completeness": {
+     "numerator": 0,
+     "denominator": 1,
+     "rate": 0.0
+    },
+    "playback": {
+     "played": 0,
+     "failed": 0,
+     "blocked": 1,
+     "not_started": 0,
+     "denominator": 0,
+     "rate": null
+    }
+   },
+   "items": [
+    {
+     "item_id": "itm_fixture_video_login",
+     "target": "https://video.fixture.test/watch/fixture-login",
+     "platform": "fixture_platform",
+     "repeat_index": 1,
+     "latest_attempt_id": "att_fixture_video_login",
+     "attempts": [
+      {
+       "attempt_id": "att_fixture_video_login",
+       "sequence": 1,
+       "kind": "initial",
+       "retry_of_attempt_id": null,
+       "status": "failed",
+       "validity": "valid",
+       "invalid_reasons": [],
+       "playback": {
+        "state": "blocked",
+        "play_success": false,
+        "ended": false,
+        "canceled": false,
+        "startup_evidence": null
+       },
+       "started_at": "2027-01-01T07:59:51.000Z",
+       "finished_at": "2027-01-01T07:59:59.000Z",
+       "error": {
+        "code": "auth_required",
+        "message": "测试样例：页面要求登录，未进入播放"
+       },
+       "samples": [
+        {
+         "sample_id": "smp_fixture_video_login_00",
+         "metric_id": "video.dns_ms",
+         "definition_version": "1.0.0",
+         "status": "blocked",
+         "value": null,
+         "unit": "ms",
+         "source": {
+          "kind": "network",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "reason": {
+          "code": "auth_required",
+          "message": "测试样例：页面要求登录，未进入播放"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_video_login_01",
+         "metric_id": "video.tcp_ms",
+         "definition_version": "1.0.0",
+         "status": "blocked",
+         "value": null,
+         "unit": "ms",
+         "source": {
+          "kind": "network",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "reason": {
+          "code": "auth_required",
+          "message": "测试样例：页面要求登录，未进入播放"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_video_login_02",
+         "metric_id": "video.http_status",
+         "definition_version": "1.0.0",
+         "status": "blocked",
+         "value": null,
+         "unit": "status_code",
+         "source": {
+          "kind": "network",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "reason": {
+          "code": "auth_required",
+          "message": "测试样例：页面要求登录，未进入播放"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_video_login_03",
+         "metric_id": "video.startup_ms",
+         "definition_version": "1.0.0",
+         "status": "blocked",
+         "value": null,
+         "unit": "ms",
+         "source": {
+          "kind": "player",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "reason": {
+          "code": "auth_required",
+          "message": "测试样例：页面要求登录，未进入播放"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_video_login_04",
+         "metric_id": "video.media_payload_bytes",
+         "definition_version": "1.0.0",
+         "status": "blocked",
+         "value": null,
+         "unit": "byte",
+         "source": {
+          "kind": "network",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "reason": {
+          "code": "auth_required",
+          "message": "测试样例：页面要求登录，未进入播放"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_video_login_05",
+         "metric_id": "video.manifest_bytes",
+         "definition_version": "1.0.0",
+         "status": "blocked",
+         "value": null,
+         "unit": "byte",
+         "source": {
+          "kind": "network",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "reason": {
+          "code": "auth_required",
+          "message": "测试样例：页面要求登录，未进入播放"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_video_login_06",
+         "metric_id": "video.segment_count",
+         "definition_version": "1.0.0",
+         "status": "blocked",
+         "value": null,
+         "unit": "count",
+         "source": {
+          "kind": "network",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "reason": {
+          "code": "auth_required",
+          "message": "测试样例：页面要求登录，未进入播放"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_video_login_07",
+         "metric_id": "video.download_rate_bytes_per_second",
+         "definition_version": "1.0.0",
+         "status": "blocked",
+         "value": null,
+         "unit": "byte_per_second",
+         "source": {
+          "kind": "derived",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "reason": {
+          "code": "auth_required",
+          "message": "测试样例：页面要求登录，未进入播放"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_video_login_08",
+         "metric_id": "video.rebuffer_count",
+         "definition_version": "1.0.0",
+         "status": "blocked",
+         "value": null,
+         "unit": "count",
+         "source": {
+          "kind": "player",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "reason": {
+          "code": "auth_required",
+          "message": "测试样例：页面要求登录，未进入播放"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_video_login_09",
+         "metric_id": "video.rebuffer_ms",
+         "definition_version": "1.0.0",
+         "status": "blocked",
+         "value": null,
+         "unit": "ms",
+         "source": {
+          "kind": "player",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "reason": {
+          "code": "auth_required",
+          "message": "测试样例：页面要求登录，未进入播放"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_video_login_10",
+         "metric_id": "video.active_play_ms",
+         "definition_version": "1.0.0",
+         "status": "blocked",
+         "value": null,
+         "unit": "ms",
+         "source": {
+          "kind": "player",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "reason": {
+          "code": "auth_required",
+          "message": "测试样例：页面要求登录，未进入播放"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_video_login_11",
+         "metric_id": "video.rebuffer_ratio",
+         "definition_version": "1.0.0",
+         "status": "blocked",
+         "value": null,
+         "unit": "ratio",
+         "source": {
+          "kind": "derived",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 4,
+         "observed_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "reason": {
+          "code": "auth_required",
+          "message": "测试样例：页面要求登录，未进入播放"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_video_login_12",
+         "metric_id": "video.observed_fps",
+         "definition_version": "1.0.0",
+         "status": "blocked",
+         "value": null,
+         "unit": "frame_per_second",
+         "source": {
+          "kind": "player",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "reason": {
+          "code": "auth_required",
+          "message": "测试样例：页面要求登录，未进入播放"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_video_login_13",
+         "metric_id": "video.dropped_frames",
+         "definition_version": "1.0.0",
+         "status": "blocked",
+         "value": null,
+         "unit": "count",
+         "source": {
+          "kind": "player",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "reason": {
+          "code": "auth_required",
+          "message": "测试样例：页面要求登录，未进入播放"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_video_login_14",
+         "metric_id": "video.decoded_frames",
+         "definition_version": "1.0.0",
+         "status": "blocked",
+         "value": null,
+         "unit": "count",
+         "source": {
+          "kind": "player",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "reason": {
+          "code": "auth_required",
+          "message": "测试样例：页面要求登录，未进入播放"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_video_login_15",
+         "metric_id": "video.duration_ms",
+         "definition_version": "1.0.0",
+         "status": "blocked",
+         "value": null,
+         "unit": "ms",
+         "source": {
+          "kind": "player",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 1,
+         "observed_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "reason": {
+          "code": "auth_required",
+          "message": "测试样例：页面要求登录，未进入播放"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_video_login_16",
+         "metric_id": "video.width_px",
+         "definition_version": "1.0.0",
+         "status": "blocked",
+         "value": null,
+         "unit": "px",
+         "source": {
+          "kind": "player",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "reason": {
+          "code": "auth_required",
+          "message": "测试样例：页面要求登录，未进入播放"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_video_login_17",
+         "metric_id": "video.height_px",
+         "definition_version": "1.0.0",
+         "status": "blocked",
+         "value": null,
+         "unit": "px",
+         "source": {
+          "kind": "player",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "reason": {
+          "code": "auth_required",
+          "message": "测试样例：页面要求登录，未进入播放"
+         }
+        },
+        {
+         "sample_id": "smp_fixture_video_login_18",
+         "metric_id": "video.declared_bitrate_bytes_per_second",
+         "definition_version": "1.0.0",
+         "status": "blocked",
+         "value": null,
+         "unit": "byte_per_second",
+         "source": {
+          "kind": "network",
+          "name": "fixture-capture",
+          "version": "0.1.0"
+         },
+         "precision_digits": 0,
+         "observed_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "reason": {
+          "code": "auth_required",
+          "message": "测试样例：页面要求登录，未进入播放"
+         }
+        }
+       ],
+       "artifacts": [
+        {
+         "artifact_id": "art_fixture_video_requests",
+         "kind": "request_summary",
+         "created_at": "2027-01-01T07:59:59.000Z",
+         "captured_window": {
+          "started_at": "2027-01-01T07:59:51.000Z",
+          "ended_at": "2027-01-01T07:59:59.000Z"
+         },
+         "visibility": "restricted",
+         "media_type": null,
+         "storage_key": null,
+         "size_bytes": null,
+         "sha256": null,
+         "requests": [
+          {
+           "request_id": "req_fixture_video_000",
+           "status": 200,
+           "bytes": 500,
+           "duration_ms": 10.0,
+           "resource_type": "Document"
+          },
+          {
+           "request_id": "req_fixture_video_001",
+           "status": 200,
+           "bytes": 510,
+           "duration_ms": 10.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_video_002",
+           "status": 200,
+           "bytes": 520,
+           "duration_ms": 11.0,
+           "resource_type": "Media"
+          },
+          {
+           "request_id": "req_fixture_video_003",
+           "status": 200,
+           "bytes": 530,
+           "duration_ms": 11.5,
+           "resource_type": "Unknown"
+          },
+          {
+           "request_id": "req_fixture_video_004",
+           "status": 206,
+           "bytes": 540,
+           "duration_ms": 12.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_video_005",
+           "status": 200,
+           "bytes": 550,
+           "duration_ms": 12.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_video_006",
+           "status": 200,
+           "bytes": 560,
+           "duration_ms": 13.0,
+           "resource_type": "Media"
+          },
+          {
+           "request_id": "req_fixture_video_007",
+           "status": 200,
+           "bytes": 570,
+           "duration_ms": 13.5,
+           "resource_type": "Unknown"
+          },
+          {
+           "request_id": "req_fixture_video_008",
+           "status": 200,
+           "bytes": 580,
+           "duration_ms": 14.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_video_009",
+           "status": 206,
+           "bytes": 590,
+           "duration_ms": 14.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_video_010",
+           "status": 200,
+           "bytes": 600,
+           "duration_ms": 15.0,
+           "resource_type": "Media"
+          },
+          {
+           "request_id": "req_fixture_video_011",
+           "status": 200,
+           "bytes": 610,
+           "duration_ms": 15.5,
+           "resource_type": "Unknown"
+          },
+          {
+           "request_id": "req_fixture_video_012",
+           "status": 200,
+           "bytes": 620,
+           "duration_ms": 16.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_video_013",
+           "status": 200,
+           "bytes": 630,
+           "duration_ms": 16.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_video_014",
+           "status": 206,
+           "bytes": 640,
+           "duration_ms": 17.0,
+           "resource_type": "Media"
+          },
+          {
+           "request_id": "req_fixture_video_015",
+           "status": 200,
+           "bytes": 650,
+           "duration_ms": 17.5,
+           "resource_type": "Unknown"
+          },
+          {
+           "request_id": "req_fixture_video_016",
+           "status": 200,
+           "bytes": 660,
+           "duration_ms": 18.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_video_017",
+           "status": 200,
+           "bytes": 670,
+           "duration_ms": 18.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_video_018",
+           "status": 200,
+           "bytes": 680,
+           "duration_ms": 19.0,
+           "resource_type": "Media"
+          },
+          {
+           "request_id": "req_fixture_video_019",
+           "status": 206,
+           "bytes": 690,
+           "duration_ms": 19.5,
+           "resource_type": "Unknown"
+          },
+          {
+           "request_id": "req_fixture_video_020",
+           "status": 200,
+           "bytes": 700,
+           "duration_ms": 20.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_video_021",
+           "status": 200,
+           "bytes": 710,
+           "duration_ms": 20.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_video_022",
+           "status": 200,
+           "bytes": 720,
+           "duration_ms": 21.0,
+           "resource_type": "Media"
+          },
+          {
+           "request_id": "req_fixture_video_023",
+           "status": 200,
+           "bytes": 730,
+           "duration_ms": 21.5,
+           "resource_type": "Unknown"
+          },
+          {
+           "request_id": "req_fixture_video_024",
+           "status": 206,
+           "bytes": 740,
+           "duration_ms": 22.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_video_025",
+           "status": 200,
+           "bytes": 750,
+           "duration_ms": 22.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_video_026",
+           "status": 200,
+           "bytes": 760,
+           "duration_ms": 23.0,
+           "resource_type": "Media"
+          },
+          {
+           "request_id": "req_fixture_video_027",
+           "status": 200,
+           "bytes": 770,
+           "duration_ms": 23.5,
+           "resource_type": "Unknown"
+          },
+          {
+           "request_id": "req_fixture_video_028",
+           "status": 200,
+           "bytes": 780,
+           "duration_ms": 24.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_video_029",
+           "status": 206,
+           "bytes": 790,
+           "duration_ms": 24.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_video_030",
+           "status": 200,
+           "bytes": 800,
+           "duration_ms": 25.0,
+           "resource_type": "Media"
+          },
+          {
+           "request_id": "req_fixture_video_031",
+           "status": 200,
+           "bytes": 810,
+           "duration_ms": 25.5,
+           "resource_type": "Unknown"
+          },
+          {
+           "request_id": "req_fixture_video_032",
+           "status": 200,
+           "bytes": 820,
+           "duration_ms": 26.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_video_033",
+           "status": 200,
+           "bytes": 830,
+           "duration_ms": 26.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_video_034",
+           "status": 206,
+           "bytes": 840,
+           "duration_ms": 27.0,
+           "resource_type": "Media"
+          },
+          {
+           "request_id": "req_fixture_video_035",
+           "status": 200,
+           "bytes": 850,
+           "duration_ms": 27.5,
+           "resource_type": "Unknown"
+          },
+          {
+           "request_id": "req_fixture_video_036",
+           "status": 200,
+           "bytes": 860,
+           "duration_ms": 28.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_video_037",
+           "status": 200,
+           "bytes": 870,
+           "duration_ms": 28.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_video_038",
+           "status": 200,
+           "bytes": 880,
+           "duration_ms": 29.0,
+           "resource_type": "Media"
+          },
+          {
+           "request_id": "req_fixture_video_039",
+           "status": 206,
+           "bytes": 890,
+           "duration_ms": 29.5,
+           "resource_type": "Unknown"
+          },
+          {
+           "request_id": "req_fixture_video_040",
+           "status": 200,
+           "bytes": 900,
+           "duration_ms": 30.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_video_041",
+           "status": 200,
+           "bytes": 910,
+           "duration_ms": 30.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_video_042",
+           "status": 200,
+           "bytes": 920,
+           "duration_ms": 31.0,
+           "resource_type": "Media"
+          },
+          {
+           "request_id": "req_fixture_video_043",
+           "status": 200,
+           "bytes": 930,
+           "duration_ms": 31.5,
+           "resource_type": "Unknown"
+          },
+          {
+           "request_id": "req_fixture_video_044",
+           "status": 206,
+           "bytes": 940,
+           "duration_ms": 32.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_video_045",
+           "status": 200,
+           "bytes": 950,
+           "duration_ms": 32.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_video_046",
+           "status": 200,
+           "bytes": 960,
+           "duration_ms": 33.0,
+           "resource_type": "Media"
+          },
+          {
+           "request_id": "req_fixture_video_047",
+           "status": 200,
+           "bytes": 970,
+           "duration_ms": 33.5,
+           "resource_type": "Unknown"
+          },
+          {
+           "request_id": "req_fixture_video_048",
+           "status": 200,
+           "bytes": 980,
+           "duration_ms": 34.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_video_049",
+           "status": 206,
+           "bytes": 990,
+           "duration_ms": 34.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_video_050",
+           "status": 200,
+           "bytes": 1000,
+           "duration_ms": 35.0,
+           "resource_type": "Media"
+          },
+          {
+           "request_id": "req_fixture_video_051",
+           "status": 200,
+           "bytes": 1010,
+           "duration_ms": 35.5,
+           "resource_type": "Unknown"
+          },
+          {
+           "request_id": "req_fixture_video_052",
+           "status": 200,
+           "bytes": 1020,
+           "duration_ms": 36.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_video_053",
+           "status": 200,
+           "bytes": 1030,
+           "duration_ms": 36.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_video_054",
+           "status": 206,
+           "bytes": 1040,
+           "duration_ms": 37.0,
+           "resource_type": "Media"
+          },
+          {
+           "request_id": "req_fixture_video_055",
+           "status": 200,
+           "bytes": 1050,
+           "duration_ms": 37.5,
+           "resource_type": "Unknown"
+          },
+          {
+           "request_id": "req_fixture_video_056",
+           "status": 200,
+           "bytes": 1060,
+           "duration_ms": 38.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_video_057",
+           "status": 200,
+           "bytes": 1070,
+           "duration_ms": 38.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_video_058",
+           "status": 200,
+           "bytes": 1080,
+           "duration_ms": 39.0,
+           "resource_type": "Media"
+          },
+          {
+           "request_id": "req_fixture_video_059",
+           "status": 206,
+           "bytes": 1090,
+           "duration_ms": 39.5,
+           "resource_type": "Unknown"
+          },
+          {
+           "request_id": "req_fixture_video_060",
+           "status": 200,
+           "bytes": 1100,
+           "duration_ms": 40.0,
+           "resource_type": "Script"
+          },
+          {
+           "request_id": "req_fixture_video_061",
+           "status": 200,
+           "bytes": 1110,
+           "duration_ms": 40.5,
+           "resource_type": "Image"
+          },
+          {
+           "request_id": "req_fixture_video_062",
+           "status": 200,
+           "bytes": 1120,
+           "duration_ms": 41.0,
+           "resource_type": "Media"
+          },
+          {
+           "request_id": "req_fixture_video_063",
+           "status": null,
+           "bytes": null,
+           "duration_ms": null,
+           "resource_type": "Media"
+          }
+         ]
+        }
+       ],
+       "events": [
+        {
+         "at_ms": 0.0,
+         "kind": "navigate_start",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-video-capture",
+          "version": "0.1.0"
+         },
+         "detail": "https://video.fixture.test/watch/fixture-login",
+         "metric_ids": []
+        },
+        {
+         "at_ms": 100.0,
+         "kind": "download_start",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-video-capture",
+          "version": "0.1.0"
+         },
+         "detail": "测试样例：开始下载媒体",
+         "metric_ids": [
+          "video.media_payload_bytes"
+         ]
+        },
+        {
+         "at_ms": 200.0,
+         "kind": "first_byte",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-video-capture",
+          "version": "0.1.0"
+         },
+         "detail": null,
+         "metric_ids": [
+          "video.media_payload_bytes"
+         ]
+        },
+        {
+         "at_ms": 300.0,
+         "kind": "player_ready",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-video-capture",
+          "version": "0.1.0"
+         },
+         "detail": "测试样例：播放器就绪",
+         "metric_ids": [
+          "video.startup_ms"
+         ]
+        },
+        {
+         "at_ms": 400.0,
+         "kind": "first_frame",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-video-capture",
+          "version": "0.1.0"
+         },
+         "detail": "测试样例：首帧事件",
+         "metric_ids": [
+          "video.startup_ms"
+         ]
+        },
+        {
+         "at_ms": 500.0,
+         "kind": "access_block",
+         "source": {
+          "kind": "browser",
+          "name": "fixture-video-capture",
+          "version": "0.1.0"
+         },
+         "detail": "测试样例：页面要求登录，未进入播放",
+         "metric_ids": [
+          "video.dns_ms",
+          "video.tcp_ms",
+          "video.http_status",
+          "video.startup_ms",
+          "video.media_payload_bytes",
+          "video.manifest_bytes",
+          "video.segment_count",
+          "video.download_rate_bytes_per_second",
+          "video.rebuffer_count",
+          "video.rebuffer_ms",
+          "video.active_play_ms",
+          "video.rebuffer_ratio",
+          "video.observed_fps",
+          "video.dropped_frames",
+          "video.decoded_frames",
+          "video.duration_ms",
+          "video.width_px",
+          "video.height_px",
+          "video.declared_bitrate_bytes_per_second"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

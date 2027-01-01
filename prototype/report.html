@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>网络质量汇报 · NetPulse</title>
+  <script>try { const t = localStorage.getItem('np.theme'); if (t === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (_) {}</script>
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/components.css">
+  <link rel="stylesheet" href="assets/pages.css">
+  <script defer src="assets/data.js"></script>
+  <script defer src="assets/ui.js"></script>
+  <script defer src="assets/report.js"></script>
+</head>
+<body class="page-report">
+  <main class="report-shell">
+    <div class="report-toolbar">
+      <a id="reportBack" class="btn btn--ghost" href="index.html">返回质量概览</a>
+      <div class="report-toolbar-actions">
+        <span class="sample-tag">示例数据</span>
+        <button class="btn btn--secondary" type="button" data-theme-toggle><span data-theme-label>深色</span></button>
+        <button id="fullscreenBtn" class="btn btn--secondary" type="button">全屏查看</button>
+        <button id="printBtn" class="btn btn--primary" type="button">打印或另存 PDF</button>
+      </div>
+    </div>
+    <div class="stage">
+      <article id="reportSlide" class="report-slide" aria-label="网络质量汇报页面">
+        <header class="slide-head">
+          <div>
+            <p class="slide-brand">NetPulse 网络质量监测</p>
+            <div class="slide-title">
+              <h1>网络质量汇报</h1>
+              <p id="slideWindow" class="slide-window"></p>
+            </div>
+          </div>
+          <div class="slide-meta">
+            <span class="sample-tag">示例数据</span>
+            <span id="slideFilters"></span>
+            <span id="slideSnapshot"></span>
+          </div>
+        </header>
+        <p id="reportHeadline" class="slide-headline"></p>
+        <div id="reportSub" class="slide-sub"></div>
+        <div class="slide-main">
+          <section class="slide-quality">
+            <div class="slide-section-head">
+              <h2>四类测试</h2>
+              <p>时段、成功率与主要耗时，完整记录见质量概览。</p>
+            </div>
+            <div id="reportTimeline"></div>
+          </section>
+          <section class="slide-attention">
+            <div class="slide-section-head">
+              <h2>需要关注</h2>
+              <p>失败、访问受限与采集失败分别统计。</p>
+            </div>
+            <div id="reportIncidents" class="rep-incidents"></div>
+          </section>
+        </div>
+        <footer class="slide-foot">
+          <span>成功率 = 成功 ÷ 可判定观测；访问受限、采集失败和未测单列。</span>
+          <span id="slideCoverage"></span>
+        </footer>
+      </article>
+    </div>
+    <p class="report-hint">此页使用示例快照，尚未连接真实测量数据。打印时选择横向版面。</p>
+  </main>
+</body>
+</html>

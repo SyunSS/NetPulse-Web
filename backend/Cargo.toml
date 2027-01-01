@@ -42,6 +42,7 @@ ring = "0.17"
 
 # 时间
 chrono = { version = "0.4", features = ["serde"] }
+chrono-tz = "0.10"
 
 # 错误处理
 anyhow = "1"
@@ -52,6 +53,8 @@ dotenvy = "0.15"
 
 # HTTP 客户端
 reqwest = { version = "0.12", features = ["json", "stream", "rustls-tls"], default-features = false }
+tokio-rustls = { version = "0.26", features = ["ring", "tls12"], default-features = false }
+webpki-roots = "1"
 
 # DNS 解析
 hickory-resolver = "0.24"
@@ -65,6 +68,10 @@ async-trait = "0.1"
 # 并发控制 + 异步工具
 tokio-util = "0.7"
 futures = "0.3"
+
+# 自建 CDP 会话层（capture/browser）
+tokio-tungstenite = "0.24"
+libc = "0.2"
 
 # URL 解析
 url = "2"

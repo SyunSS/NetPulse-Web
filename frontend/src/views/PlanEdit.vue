@@ -1,955 +1,810 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useMessage } from 'naive-ui'
-import { usePlanStore } from '@/stores/plan'
-import type { PlanItemInput } from '@/api/plan'
-import MetricSelector from '@/components/MetricSelector.vue'
+import { v2Api, type PlanCreateInput, type PlanItemInput, type PlanUpdateInput } from '@/api/v2'
+import { apiErrorDetail, apiErrorMessage, isMissingEndpoint } from '@/api/http'
+import StateNotice from '@/components/StateNotice.vue'
+import { usePrefsStore } from '@/stores/prefs'
+import type { MetricsCatalog, Mode, PlanDetail, TaskType } from '@/types/contracts'
+import { TASK_TYPE_LABELS } from '@/utils/labels'
+import { parsePlanImport } from '@/utils/planImport'
+import { validateTarget } from '@/utils/targets'
+
+interface PlanItemForm {
+  key: number
+  taskType: TaskType
+  mode: Mode
+  target: string
+  repeatCount: number
+  maxAttempts: number
+  metricIds: string[]
+}
+
+const TASK_TYPES: TaskType[] = ['website', 'video', 'download', 'ping']
+const TIMEZONE_EXAMPLES = [
+  'UTC',
+  'Asia/Shanghai',
+  'Asia/Tokyo',
+  'Asia/Singapore',
+  'Asia/Kolkata',
+  'Europe/London',
+  'Europe/Berlin',
+  'America/New_York',
+  'America/Los_Angeles',
+  'Australia/Sydney',
+]
+const BATCH_PLACEHOLDER = `site:
+https://example.com
+https://example.org
+
+video:
+https://example.com/video/1
+
+download:
+https://example.com/file.zip
+
+ping:
+example.com
+1.1.1.1:443`
 
 const route = useRoute()
 const router = useRouter()
-const message = useMessage()
-const planStore = usePlanStore()
+const prefs = usePrefsStore()
 
-const isEdit = computed(() => route.name === 'PlanEdit')
-const planId = computed(() => route.params.id as string | undefined)
+const planId = computed(() => (typeof route.params.id === 'string' ? route.params.id : ''))
+const editing = computed(() => planId.value.length > 0)
 
-// 表单状态
 const name = ref('')
-const description = ref('')
-const cronMode = ref('preset')  // preset | custom
-const cronPreset = ref('0 9 * * *')  // 默认每天9点
-const cronCustom = ref('0 0 * * *')
 const enabled = ref(true)
-const items = ref<PlanItemInput[]>([])
-const saving = ref(false)
-const fileInput = ref<HTMLInputElement | null>(null)
+const scheduleMode = ref<'manual' | 'scheduled'>('manual')
+const cron = ref('')
+const timezone = ref(prefs.timezone)
+const items = ref<PlanItemForm[]>([])
+const plan = ref<PlanDetail | null>(null)
+const catalog = ref<MetricsCatalog | null>(null)
+const catalogLoading = ref(false)
+const catalogError = ref<unknown>(null)
+const loadingPlan = ref(false)
+const planError = ref<unknown>(null)
+const submitting = ref(false)
+const submitError = ref<unknown>(null)
+const formIssues = ref<string[]>([])
+const batchOpen = ref(false)
+const batchText = ref('')
+const batchMode = ref<Mode>('quick')
+const batchRepeat = ref(1)
+const batchMaxAttempts = ref(1)
+const batchErrors = ref<string[]>([])
+const batchNotice = ref('')
+let nextKey = 1
 
-// 文件批量导入
-function handleFileImport(event: Event) {
-  const file = (event.target as HTMLInputElement).files?.[0]
-  if (!file) return
-
-  const reader = new FileReader()
-  reader.onload = (e) => {
-    const text = e.target?.result as string
-    if (!text) return
-    parseAndImport(text, file.name)
-  }
-  reader.readAsText(file)
-  // reset input
-  ;(event.target as HTMLInputElement).value = ''
-}
-
-function parseAndImport(text: string, filename: string) {
-  const lines = text.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('//') && !l.startsWith('#'))
-  if (lines.length === 0) { message.warning('文件中没有找到 URL'); return }
-
-  // 自动分组：按 task_type 标题行分组
-  const groups: Record<string, string[]> = { website: [], video: [], download: [], ping: [] }
-  let currentType = 'website'
-
-  for (const line of lines) {
-    if (line.startsWith('[website]') || line === '网站测试') { currentType = 'website'; continue }
-    if (line.startsWith('[video]') || line === '视频测试') { currentType = 'video'; continue }
-    if (line.startsWith('[download]') || line === '下载测试') { currentType = 'download'; continue }
-    if (line.startsWith('[ping]') || line === 'Ping测试' || line === 'ping') { currentType = 'ping'; continue }
-    // URL 匹配：ping 也接受纯域名/IP，其他类型只接受 http(s)
-    if (currentType === 'ping') {
-      if (line.startsWith('http://') || line.startsWith('https://') || /^[\w.-]+(\.[\w.-]+)+(:\d+)?/.test(line)) {
-        groups.ping.push(line)
-      }
-    } else {
-      if (line.startsWith('http://') || line.startsWith('https://')) {
-        groups[currentType].push(line)
-      }
-    }
-  }
-
-  // 如果没有任何类型标签，全部归为 website
-  const allUrls = lines.filter(l => l.startsWith('http://') || l.startsWith('https://'))
-  if (allUrls.length > 0 && !Object.values(groups).some(g => g.length > 0)) {
-    groups.website = allUrls
-  }
-
-  // 为每个有数据的类型创建/追加 item
-  let added = 0
-  for (const [type, urls] of Object.entries(groups)) {
-    if (urls.length === 0) continue
-    // 查找现有同类型 item
-    const existing = items.value.find(it => it.task_type === type)
-    if (existing) {
-      existing.urls = [...new Set([...existing.urls.filter(u => u.trim()), ...urls])]
-    } else {
-      items.value.push({ task_type: type, urls, options: {} })
-    }
-    added += urls.length
-  }
-
-  message.success(`已从 ${filename} 导入 ${added} 个 URL（${added} 项）`)
-}
-
-const taskTypeOptions = [
-  { value: 'website', label: '网站测试', color: 'var(--color-primary)' },
-  { value: 'video', label: '视频测试', color: 'var(--color-warning)' },
-  { value: 'download', label: '下载测试', color: 'var(--color-success)' },
-  { value: 'ping', label: 'Ping 测试', color: 'var(--color-info)' },
-]
-
-const cronPresets = [
-  { value: '', label: '不定时（仅手动）' },
-  { value: '0 9 * * *', label: '每天 9:00' },
-  { value: '0 */2 * * *', label: '每 2 小时' },
-  { value: '0 */6 * * *', label: '每 6 小时' },
-  { value: '0 0 * * *', label: '每天 0:00' },
-  { value: '0 0 * * 1', label: '每周一 0:00' },
-  { value: '0 0 1 * *', label: '每月 1 号 0:00' },
-  { value: 'custom', label: '自定义...' },
-]
-
-const currentCron = computed(() => {
-  if (cronMode.value === 'preset' && cronPreset.value !== 'custom') {
-    return cronPreset.value || null
-  }
-  return cronCustom.value || null
+const missingPlanEndpoint = computed(() => isMissingEndpoint(planError.value))
+const timezoneOptions = computed(() => {
+  const values = new Set(TIMEZONE_EXAMPLES)
+  values.add(prefs.timezone)
+  values.add(timezone.value)
+  return [...values]
 })
 
-const nextRunPreview = ref<string | null>(null)
-
-function downloadPlanTemplate() {
-  const template = `\
-// ═══════════════════════════════════════════════════
-// NetPulse 测试计划导入模板 v1.1
-// ═══════════════════════════════════════════════════
-// 支持类型: [website] [video] [download] [ping]
-// 每个 URL 一行, ping 支持纯域名或 IP:端口
-//
-// 选项说明 (手动添加时在编辑页面设置):
-//   repeat_count — 重复测试次数, >1 取平均值 (默认1)
-//   metrics      — website 采集指标, 可选:
-//       dns_time / tcp_time / tls_time / ttfb / http_status
-//       fcp / dom_load / load_time
-//       total_size / html_size / css_size / js_size / img_size / requests
-//       lcp / cls / tti (高级性能, 较耗时)
-// ═══════════════════════════════════════════════════
-
-[website]
-https://www.baidu.com
-https://github.com
-
-[video]
-https://www.bilibili.com/video/BV1GJ411x7h7
-https://www.youtube.com/watch?v=dQw4w9WgXcQ
-
-[download]
-http://speedtest.tele2.net/1MB.zip
-https://d.zhipin.com/boss/boss/13.141/64/boss_13.141_c0.apk
-
-[ping]
-lobby-prod-b.df.qq.com
-receiver.tdm.qq.com
-1.1.1.1:443
-8.8.8.8
-`
-  const blob = new Blob([template], { type: 'text/plain' })
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
-  a.download = 'netpulse-plan-template.txt'
-  a.click()
-  URL.revokeObjectURL(a.href)
-  message.success('模板已下载: netpulse-plan-template.txt')
+function newItem(): PlanItemForm {
+  return { key: nextKey++, taskType: 'website', mode: 'quick', target: '', repeatCount: 1, maxAttempts: 1, metricIds: [] }
 }
 
-function addItem() {
-  items.value.push({
-    task_type: 'website',
-    urls: [],
-    options: { metrics: ['dns_time','tcp_time','tls_time','ttfb','http_status','fcp','dom_load','load_time','total_size'] },
-    repeat_count: 1,
-    engine: 'headless_chrome',
-  })
+function policyFor(type: TaskType, mode: Mode) {
+  if (!catalog.value) return null
+  return catalog.value.modes.find((policy) => policy.mode === `${type}.${mode}`) ?? null
 }
 
-function removeItem(index: number) {
+function defaultMetricIds(type: TaskType, mode: Mode): string[] {
+  return policyFor(type, mode)?.metric_ids ?? []
+}
+
+function availableMetrics(item: PlanItemForm) {
+  if (!catalog.value || !policyFor(item.taskType, item.mode)) return []
+  const byId = new Map(catalog.value.metrics.map((definition) => [definition.metric_id, definition]))
+  return defaultMetricIds(item.taskType, item.mode)
+    .map((metricId) => byId.get(metricId))
+    .filter((definition): definition is NonNullable<typeof definition> => definition !== undefined)
+}
+
+function normalizeItemMetrics(item: PlanItemForm): void {
+  if (!catalog.value) return
+  const available = defaultMetricIds(item.taskType, item.mode)
+  if (item.metricIds.length === 0) {
+    item.metricIds = [...available]
+    return
+  }
+  const filtered = item.metricIds.filter((metricId) => available.includes(metricId))
+  item.metricIds = filtered.length > 0 ? filtered : [...available]
+}
+
+function normalizeAllMetrics(): void {
+  for (const item of items.value) normalizeItemMetrics(item)
+}
+
+function resetItemMetrics(item: PlanItemForm): void {
+  item.metricIds = catalog.value ? [...defaultMetricIds(item.taskType, item.mode)] : []
+}
+
+function resetState(): void {
+  name.value = ''
+  enabled.value = true
+  scheduleMode.value = 'manual'
+  cron.value = ''
+  timezone.value = prefs.timezone
+  items.value = [newItem()]
+  plan.value = null
+  planError.value = null
+  submitError.value = null
+  formIssues.value = []
+  batchOpen.value = false
+  batchText.value = ''
+  batchMode.value = 'quick'
+  batchRepeat.value = 1
+  batchMaxAttempts.value = 1
+  batchErrors.value = []
+  batchNotice.value = ''
+  loadingPlan.value = false
+  normalizeAllMetrics()
+}
+
+function isValidTimezone(zone: string): boolean {
+  if (!zone) return false
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: zone })
+    return true
+  } catch {
+    return false
+  }
+}
+
+function inlineTargetError(item: PlanItemForm): string {
+  if (!item.target.trim()) return ''
+  return validateTarget(item.taskType, item.target.trim())
+}
+
+async function loadCatalog(): Promise<void> {
+  catalogLoading.value = true
+  catalogError.value = null
+  try {
+    catalog.value = await v2Api.metrics()
+    normalizeAllMetrics()
+  } catch (cause) {
+    catalogError.value = cause
+  } finally {
+    catalogLoading.value = false
+  }
+}
+
+async function loadPlan(): Promise<void> {
+  loadingPlan.value = true
+  planError.value = null
+  try {
+    const detail = await v2Api.plan(planId.value)
+    plan.value = detail
+    name.value = detail.plan.name
+    enabled.value = detail.plan.enabled
+    if (detail.plan.schedule) {
+      scheduleMode.value = 'scheduled'
+      cron.value = detail.plan.schedule.cron
+      timezone.value = detail.plan.schedule.timezone
+    } else {
+      scheduleMode.value = 'manual'
+      cron.value = ''
+      timezone.value = prefs.timezone
+    }
+    items.value = detail.items.map((item) => ({
+      key: nextKey++,
+      taskType: item.task_type,
+      mode: item.mode,
+      target: item.target,
+      repeatCount: item.repeat_count,
+      maxAttempts: item.max_attempts,
+      metricIds: [...item.metric_ids],
+    }))
+    normalizeAllMetrics()
+  } catch (cause) {
+    planError.value = cause
+  } finally {
+    loadingPlan.value = false
+  }
+}
+
+function addItem(): void {
+  if (items.value.length >= 1000) return
+  const item = newItem()
+  items.value.push(item)
+  normalizeItemMetrics(item)
+}
+
+function toggleBatchPanel(): void {
+  batchOpen.value = !batchOpen.value
+  if (batchOpen.value) batchErrors.value = []
+}
+
+function fillBatchExample(): void {
+  batchOpen.value = true
+  batchText.value = BATCH_PLACEHOLDER
+  batchErrors.value = []
+  batchNotice.value = ''
+}
+
+function closeBatchPanel(): void {
+  batchOpen.value = false
+  batchErrors.value = []
+}
+
+function applyBatchImport(): void {
+  batchErrors.value = []
+  batchNotice.value = ''
+  const parsed = parsePlanImport(batchText.value)
+  if (parsed.errors.length > 0) {
+    batchErrors.value = parsed.errors
+    return
+  }
+  if (parsed.entries.length === 0) {
+    batchErrors.value = ['没有找到目标。请按 site:、video:、download:、ping: 分区，每行填写一个目标。']
+    return
+  }
+  const repeat = batchRepeat.value
+  const attempts = batchMaxAttempts.value
+  const settingIssues: string[] = []
+  if (!Number.isInteger(repeat) || repeat < 1 || repeat > 100) settingIssues.push('批量导入的重复次数必须在 1–100。')
+  if (!Number.isInteger(attempts) || attempts < 1 || attempts > 100) settingIssues.push('批量导入的最多执行次数必须在 1–100。')
+  if (settingIssues.length > 0) {
+    batchErrors.value = settingIssues
+    return
+  }
+  const keyOf = (taskType: TaskType, target: string) => `${taskType}\u0000${target.trim()}`
+  const existing = new Set(
+    items.value.filter((item) => item.target.trim()).map((item) => keyOf(item.taskType, item.target)),
+  )
+  let skipped = 0
+  const additions: PlanItemForm[] = []
+  for (const entry of parsed.entries) {
+    const key = keyOf(entry.taskType, entry.target)
+    if (existing.has(key)) {
+      skipped += 1
+      continue
+    }
+    existing.add(key)
+    additions.push({
+      key: nextKey++,
+      taskType: entry.taskType,
+      mode: batchMode.value,
+      target: entry.target,
+      repeatCount: repeat,
+      maxAttempts: attempts,
+      metricIds: [...defaultMetricIds(entry.taskType, batchMode.value)],
+    })
+  }
+  if (additions.length === 0) {
+    batchNotice.value = `没有新增测试项，已跳过 ${skipped} 个重复目标。`
+    return
+  }
+  const kept = items.value.filter((item) => item.target.trim().length > 0)
+  if (kept.length + additions.length > 1000) {
+    batchErrors.value = [`导入后共有 ${kept.length + additions.length} 个测试项，超过 1000 个上限；本次未导入。`]
+    return
+  }
+  items.value = [...kept, ...additions]
+  normalizeAllMetrics()
+  batchText.value = ''
+  batchOpen.value = false
+  batchNotice.value = `已批量添加 ${additions.length} 个测试项${skipped > 0 ? `，跳过 ${skipped} 个重复目标` : ''}。`
+}
+
+function removeItem(index: number): void {
+  if (items.value.length <= 1) return
   items.value.splice(index, 1)
 }
 
-function getItemMetrics(idx: number): string[] {
-  const opts = items.value[idx]?.options
-  if (typeof opts === 'object' && opts && !Array.isArray(opts)) {
-    return (opts as any).metrics || []
-  }
-  return []
-}
-function setItemMetrics(idx: number, metrics: string[]) {
-  if (!items.value[idx]) return
-  const opts = items.value[idx].options
-  if (typeof opts === 'object' && opts && !Array.isArray(opts)) {
-    (opts as any).metrics = metrics
-  }
-}
-
-function addUrlToItem(index: number) {
-  const urls = items.value[index].urls
-  if (urls.length === 0 || urls[urls.length - 1].trim()) {
-    urls.push('')
-  }
-}
-
-function removeUrlFromItem(itemIdx: number, urlIdx: number) {
-  items.value[itemIdx].urls.splice(urlIdx, 1)
-}
-
-// 简单的 cron 下次执行时间预览（前端近似计算）
-function computeNextRunLocal(cronExpr: string): string {
-  // 后端会计算准确的时间，这里只做 UI 提示
-  // 使用 cron 表达式简单解析
-  const parts = cronExpr.split(' ')
-  if (parts.length !== 5) return '请检查 cron 格式'
-  const [minute, hour] = parts
-  if (minute === '0' && hour !== '*' && hour !== '*') {
-    return `每天 ${hour}:00`
-  }
-  if (minute === '0' && hour === '*/2') return '每 2 小时'
-  if (minute === '0' && hour === '*/6') return '每 6 小时'
-  if (minute === '0' && hour === '0' && parts[4] === '1') return '每周一 0:00'
-  if (minute === '0' && hour === '0' && parts[2] === '1') return '每月 1 号 0:00'
-  return cronExpr
-}
-
-watch(currentCron, (val) => {
-  if (val) {
-    nextRunPreview.value = computeNextRunLocal(val)
-  } else {
-    nextRunPreview.value = null
-  }
-})
-
-async function loadPlan(version = loadVersion) {
-  if (!isEdit.value || !planId.value) return
-  try {
-    const plan = await planStore.fetchPlan(planId.value)
-    if (version !== loadVersion || planId.value !== plan.id) return
-    name.value = plan.name
-    description.value = plan.description || ''
-    enabled.value = plan.enabled === 1
-
-    if (plan.cron_expression) {
-      const preset = cronPresets.find(p => p.value === plan.cron_expression)
-      if (preset) {
-        cronMode.value = 'preset'
-        cronPreset.value = plan.cron_expression
-      } else {
-        cronMode.value = 'custom'
-        cronCustom.value = plan.cron_expression
-      }
+function validateForm(): string[] {
+  const issues: string[] = []
+  if (!name.value.trim()) issues.push('请输入计划名称。')
+  if (items.value.length === 0) issues.push('至少需要一个测试项。')
+  if (items.value.length > 1000) issues.push('测试项不能超过 1000 个。')
+  items.value.forEach((item, index) => {
+    const label = `测试项 ${index + 1}`
+    const target = item.target.trim()
+    if (!target) {
+      issues.push(`${label}缺少目标。`)
     } else {
-      cronMode.value = 'preset'
-      cronPreset.value = ''
+      const problem = validateTarget(item.taskType, target)
+      if (problem) issues.push(`${label}：${problem}`)
     }
-
-    items.value = plan.items.map(it => {
-      let urls: string[] = []
-      let options: Record<string, unknown> = {}
-      try {
-        urls = typeof it.urls === 'string' ? JSON.parse(it.urls) : it.urls
-        options = it.options ? (typeof it.options === 'string' ? JSON.parse(it.options) : it.options) : {}
-      } catch {
-        throw new Error('计划数据格式无效')
-      }
-      return { task_type: it.task_type, urls, options, repeat_count: it.repeat_count || 1 }
-    })
-  } catch (e: any) {
-    message.error(e.message || '加载失败')
-    router.push('/plans')
-  }
-}
-
-let loadVersion = 0
-async function loadPlanForRoute() {
-  const version = ++loadVersion
-  await loadPlan(version)
-}
-
-async function handleSave() {
-  if (!name.value.trim()) {
-    message.error('请输入计划名')
-    return
-  }
-  if (items.value.length === 0) {
-    message.error('请至少添加一个测试项')
-    return
-  }
-  for (const it of items.value) {
-    const validUrls = it.urls.filter(u => u.trim())
-    if (validUrls.length === 0) {
-      message.error('每个测试项至少需要一个 URL')
-      return
+    if (!Number.isInteger(item.repeatCount) || item.repeatCount < 1 || item.repeatCount > 100) {
+      issues.push(`${label}的重复次数必须在 1–100。`)
+    }
+    if (!Number.isInteger(item.maxAttempts) || item.maxAttempts < 1 || item.maxAttempts > 100) {
+      issues.push(`${label}的最多执行次数必须在 1–100。`)
+    }
+    if (catalog.value && item.metricIds.length === 0) {
+      issues.push(`${label}至少选择一个指标。`)
+    }
+  })
+  if (scheduleMode.value === 'scheduled') {
+    const parts = cron.value.trim().split(/\s+/).filter((part) => part.length > 0)
+    if (parts.length < 5 || parts.length > 7) {
+      issues.push('运行时间规则需要 5、6 或 7 段，例如 0 9 * * 1-5。')
+    }
+    if (!isValidTimezone(timezone.value.trim())) {
+      issues.push('时区必须是有效的 IANA 名称，例如 Asia/Shanghai。')
     }
   }
+  return issues
+}
 
-  saving.value = true
+function buildItemsPayload(): PlanItemInput[] {
+  return items.value.map((item) => {
+    const payload: PlanItemInput = {
+      task_type: item.taskType,
+      mode: item.mode,
+      target: item.target.trim(),
+      repeat_count: item.repeatCount,
+      max_attempts: item.maxAttempts,
+    }
+    if (item.metricIds.length > 0) payload.metric_ids = [...item.metricIds]
+    return payload
+  })
+}
+
+async function submit(): Promise<void> {
+  formIssues.value = validateForm()
+  if (formIssues.value.length > 0) return
+  submitting.value = true
+  submitError.value = null
+  const schedule = scheduleMode.value === 'scheduled'
+    ? { cron: cron.value.trim(), timezone: timezone.value.trim() }
+    : null
   try {
-    const data = {
-      name: name.value,
-      description: description.value || undefined,
-      cron_expression: currentCron.value || undefined,
-      enabled: enabled.value,
-      items: items.value.map(it => ({
-        task_type: it.task_type,
-        urls: it.urls.filter(u => u.trim()),
-        options: it.options || {},
-        repeat_count: it.repeat_count || 1,
-      })),
-    }
-
-    if (isEdit.value && planId.value) {
-      await planStore.updatePlan(planId.value, data)
-      message.success('已保存')
+    if (editing.value) {
+      const request: PlanUpdateInput = { name: name.value.trim(), enabled: enabled.value, schedule, items: buildItemsPayload() }
+      await v2Api.updatePlan(planId.value, request)
     } else {
-      await planStore.createPlan(data)
-      message.success('已创建')
+      const request: PlanCreateInput = { name: name.value.trim(), enabled: enabled.value, schedule, items: buildItemsPayload() }
+      await v2Api.createPlan(request)
     }
-    router.push('/plans')
-  } catch (e: any) {
-    message.error(e.message || '保存失败')
+    await router.push({ name: 'Plans' })
+  } catch (cause) {
+    submitError.value = cause
   } finally {
-    saving.value = false
+    submitting.value = false
   }
 }
 
-async function handleRunNow() {
-  if (!isEdit.value || !planId.value) {
-    message.warning('请先保存计划')
-    return
-  }
-  try {
-    const res = await planStore.runPlan(planId.value)
-    message.success(`已启动 ${res.task_ids.length} 个任务`)
-    router.push(`/plans/${planId.value}/runs`)
-  } catch (e: any) {
-    message.error(e.message || '启动失败')
-  }
-}
+watch(planId, () => {
+  resetState()
+  if (editing.value) void loadPlan()
+}, { immediate: true })
 
 onMounted(() => {
-  if (items.value.length === 0 && !isEdit.value) {
-    addItem()
-  }
-  loadPlanForRoute()
-})
-
-watch([isEdit, planId], ([edit, id], oldValue) => {
-  if (oldValue && edit === oldValue[0] && id === oldValue[1]) return
-  if (edit && id) {
-    name.value = ''
-    description.value = ''
-    items.value = []
-    loadPlanForRoute()
-  } else if (!edit) {
-    name.value = ''
-    description.value = ''
-    items.value = []
-    addItem()
-  }
+  void loadCatalog()
 })
 </script>
 
 <template>
-  <div class="plan-edit-page">
-    <div class="page-header">
-      <button class="back-btn" @click="router.push('/plans')">← 返回</button>
-      <h1 class="page-title">{{ isEdit ? '编辑计划' : '新建计划' }}</h1>
-      <div class="header-actions">
-        <button v-if="isEdit" class="action-btn primary" @click="handleRunNow">立即运行</button>
-        <button class="action-btn primary" :disabled="saving" @click="handleSave">
-          {{ saving ? '保存中...' : '保存计划' }}
-        </button>
-      </div>
+  <header class="page-head">
+    <div>
+      <h1>{{ editing ? '编辑计划' : '新建计划' }}</h1>
+      <p class="page-subtitle">计划是一组可重复执行的测试项：保存后可以立即手动运行；启用后会按设定时间自动执行，每次运行都有独立记录。</p>
     </div>
+    <div class="page-head-actions">
+      <router-link class="btn btn--ghost" to="/plans">返回计划列表</router-link>
+    </div>
+  </header>
 
-    <div class="form-container">
-      <!-- 基本信息 -->
-      <section class="form-section">
-        <h2 class="section-title">计划信息</h2>
-        <div class="form-row">
-          <label class="form-label">计划名 <span class="required">*</span></label>
-          <input v-model="name" type="text" class="form-input" placeholder="例如：每日首页检测" />
+  <StateNotice v-if="planError && !plan" :kind="missingPlanEndpoint ? 'missing' : 'error'" :title="missingPlanEndpoint ? '计划功能当前不可用' : '计划读取失败'" :message="apiErrorMessage(planError)" :detail="apiErrorDetail(planError)">
+    <button class="btn btn--primary btn--sm" type="button" @click="loadPlan">重试</button>
+  </StateNotice>
+  <StateNotice v-else-if="loadingPlan && !plan" kind="loading" title="正在读取计划" />
+
+  <template v-else-if="!editing || plan">
+    <form class="panel panel-pad" aria-label="计划表单" @submit.prevent="submit">
+      <section aria-labelledby="plan-basic-title">
+        <h2 id="plan-basic-title" class="section-title">基本信息</h2>
+        <div class="form-grid mt-16">
+          <label class="field" for="plan-name">
+            <span class="field-label">计划名称</span>
+            <input id="plan-name" v-model="name" type="text" :disabled="submitting" placeholder="例如：工作日首页质量巡检" />
+          </label>
+          <div class="field">
+            <span class="field-label">状态</span>
+            <label class="field-check">
+              <input v-model="enabled" type="checkbox" :disabled="submitting" />
+              <span>启用计划（停用后不再按设定时间运行，仍可手动运行）</span>
+            </label>
+          </div>
         </div>
-        <div class="form-row">
-          <label class="form-label">描述</label>
-          <input v-model="description" type="text" class="form-input" placeholder="简单描述这个计划的用途" />
-        </div>
-        <div class="form-row">
-          <label class="form-label">启用</label>
-          <label class="switch">
-            <input type="checkbox" v-model="enabled" />
-            <span class="slider"></span>
+      </section>
+
+      <hr class="divider" />
+
+      <section aria-labelledby="plan-schedule-title">
+        <h2 id="plan-schedule-title" class="section-title">运行时间</h2>
+        <fieldset class="field schedule-field">
+          <legend class="field-label">运行方式</legend>
+          <div class="choice-grid">
+            <label class="choice-card" :class="{ 'is-selected': scheduleMode === 'manual' }">
+              <input v-model="scheduleMode" type="radio" name="plan-schedule" value="manual" :disabled="submitting" />
+              <span class="choice-body"><strong>仅手动运行</strong><small>保存后不自动执行，只在点击“立即运行”时运行。</small></span>
+            </label>
+            <label class="choice-card" :class="{ 'is-selected': scheduleMode === 'scheduled' }">
+              <input v-model="scheduleMode" type="radio" name="plan-schedule" value="scheduled" :disabled="submitting" />
+              <span class="choice-body"><strong>定时运行</strong><small>按设定时间自动运行，时间按所选时区计算。</small></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div v-if="scheduleMode === 'scheduled'" class="form-grid mt-16">
+          <label class="field" for="plan-cron">
+            <span class="field-label">运行时间规则</span>
+            <input id="plan-cron" v-model="cron" type="text" :disabled="submitting" placeholder="0 9 * * 1-5" spellcheck="false" />
+            <span class="field-help">按 5、6 或 7 段填写。示例：0 9 * * 1-5 表示工作日 09:00。</span>
+          </label>
+          <label class="field" for="plan-timezone">
+            <span class="field-label">时区</span>
+            <input id="plan-timezone" v-model="timezone" type="text" list="plan-timezone-list" :disabled="submitting" placeholder="Asia/Shanghai" />
+            <datalist id="plan-timezone-list">
+              <option v-for="zone in timezoneOptions" :key="zone" :value="zone"></option>
+            </datalist>
+            <span class="field-help">例如 Asia/Shanghai、UTC；运行时间按该时区计算。</span>
           </label>
         </div>
       </section>
 
-      <!-- 调度 -->
-      <section class="form-section">
-        <h2 class="section-title">调度</h2>
-        <div class="cron-tabs">
-          <div
-            class="cron-tab"
-            :class="{ active: cronMode === 'preset' }"
-            @click="cronMode = 'preset'"
-          >预设</div>
-          <div
-            class="cron-tab"
-            :class="{ active: cronMode === 'custom' }"
-            @click="cronMode = 'custom'"
-          >自定义</div>
-        </div>
-        <div v-if="cronMode === 'preset'" class="cron-grid">
-          <div
-            v-for="p in cronPresets"
-            :key="p.value"
-            class="cron-preset"
-            :class="{ active: cronPreset === p.value }"
-            @click="cronPreset = p.value; if (p.value === 'custom') cronMode = 'custom'"
-          >
-            <div class="preset-dot"></div>
-            <div class="preset-label">{{ p.label }}</div>
-          </div>
-        </div>
-        <div v-else class="cron-custom">
-          <div class="form-row">
-            <label class="form-label">Cron 表达式 <span class="required">*</span></label>
-            <input v-model="cronCustom" type="text" class="form-input cron-input" placeholder="0 9 * * *" />
-          </div>
-          <div class="cron-hint">
-            <strong>格式：</strong> 分 时 日 月 周<br/>
-            <code>0 9 * * *</code> = 每天 9:00 &nbsp;&nbsp;
-            <code>*/5 * * * *</code> = 每 5 分钟 &nbsp;&nbsp;
-            <code>0 0 * * 1</code> = 每周一 0:00
-          </div>
-        </div>
-        <div v-if="nextRunPreview" class="next-run-preview">
-          预计执行: <strong>{{ nextRunPreview }}</strong>
-        </div>
-      </section>
+      <hr class="divider" />
 
-      <!-- 测试项 -->
-      <section class="form-section">
-        <div class="section-header">
-          <h2 class="section-title">测试项 <span class="required">*</span></h2>
-          <div style="display:flex;gap:8px">
-            <input type="file" ref="fileInput" accept=".txt,.csv" style="display:none" @change="handleFileImport" />
-            <button class="action-btn" @click="fileInput?.click()">导入文件</button>
-            <button class="action-btn" @click="downloadPlanTemplate">下载模板</button>
-            <button class="add-item-btn" @click="addItem">+ 添加测试项</button>
+      <section aria-labelledby="plan-items-title">
+        <div class="row-between">
+          <div>
+            <h2 id="plan-items-title" class="section-title">测试项（{{ items.length }}）</h2>
+            <p class="field-help">至少 1 项，最多 1000 项。保存时提交完整测试项列表并替换现有列表。</p>
+          </div>
+          <div class="row batch-toolbar">
+            <button class="btn btn--secondary btn--sm" type="button" :disabled="submitting || items.length >= 1000" :aria-expanded="batchOpen" aria-controls="batch-import-panel" @click="toggleBatchPanel">批量添加</button>
+            <button class="btn btn--secondary btn--sm" type="button" :disabled="submitting || items.length >= 1000" @click="addItem">添加测试项</button>
           </div>
         </div>
 
-        <div v-if="items.length === 0" class="empty-items">
-          <p>还没有测试项</p>
-          <button class="add-item-btn" @click="addItem">+ 添加第一个测试项</button>
-        </div>
+        <p v-if="batchNotice" class="inline-note batch-notice" data-tone="ok" role="status">{{ batchNotice }}</p>
+        <section v-if="batchOpen" id="batch-import-panel" class="batch-panel" aria-labelledby="batch-import-title">
+          <div class="row-between">
+            <h3 id="batch-import-title" class="batch-title">文本批量添加</h3>
+            <span class="field-help">导入后可继续逐项调整</span>
+          </div>
+          <p class="field-help">按类型分区，每行填写一个目标。类型支持 site:、video:、download:、ping:，也支持 [site] 写法；以 # 或 // 开头的行会忽略。未写分区时按 site 处理。</p>
+          <div class="form-grid batch-settings">
+            <label class="field" for="batch-mode">
+              <span class="field-label">导入项测试模式</span>
+              <span class="select-wrap">
+                <select id="batch-mode" v-model="batchMode" :disabled="submitting">
+                  <option value="quick">快速模式</option>
+                  <option value="full">完整模式</option>
+                </select>
+              </span>
+            </label>
+            <label class="field" for="batch-repeat">
+              <span class="field-label">重复次数</span>
+              <input id="batch-repeat" v-model.number="batchRepeat" type="number" min="1" max="100" step="1" :disabled="submitting" />
+            </label>
+            <label class="field" for="batch-max-attempts">
+              <span class="field-label">最多执行次数</span>
+              <input id="batch-max-attempts" v-model.number="batchMaxAttempts" type="number" min="1" max="100" step="1" :disabled="submitting" />
+            </label>
+          </div>
+          <label class="field batch-text-field" for="batch-targets">
+            <span class="field-label">目标文本</span>
+            <textarea id="batch-targets" v-model="batchText" rows="10" spellcheck="false" :disabled="submitting" :placeholder="BATCH_PLACEHOLDER"></textarea>
+          </label>
+          <div v-if="batchErrors.length > 0" class="inline-note batch-errors" data-tone="fail" role="alert">
+            <p>请先修正以下问题，本次未导入任何目标：</p>
+            <ul class="issue-list">
+              <li v-for="(message, index) in batchErrors" :key="`${index}-${message}`">{{ message }}</li>
+            </ul>
+          </div>
+          <div class="row batch-actions">
+            <button class="btn btn--primary btn--sm" type="button" :disabled="submitting" @click="applyBatchImport">解析并添加</button>
+            <button class="btn btn--secondary btn--sm" type="button" :disabled="submitting" @click="fillBatchExample">填入示例</button>
+            <button class="btn btn--ghost btn--sm" type="button" :disabled="submitting" @click="closeBatchPanel">收起</button>
+          </div>
+        </section>
 
-        <div v-else class="items-list">
-          <div
-            v-for="(item, idx) in items"
-            :key="idx"
-            class="item-card"
-          >
-            <div class="item-header">
-              <select v-model="item.task_type" class="type-select">
-                <option v-for="opt in taskTypeOptions" :key="opt.value" :value="opt.value">
-                  {{ opt.label }}
-                </option>
-              </select>
-              <label class="repeat-label">重复次数:</label>
-              <input v-model.number="item.repeat_count" type="number" min="1" max="100" class="repeat-input" />
-              <label v-if="item.task_type==='ping'" class="repeat-label">发包数:</label>
-              <input v-if="item.task_type==='ping'"
-                :value="(item.options as any)?.ping_count ?? 10"
-                @input="(e: any) => { const v = parseInt(e.target.value)||10; (item.options as any).ping_count = v }"
-                type="number" min="1" max="100" class="repeat-input" />
-              <button class="remove-btn" @click="removeItem(idx)" title="删除">
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 4h10M5 4V2.5A.5.5 0 0 1 5.5 2h3a.5.5 0 0 1 .5.5V4m1 0v7.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
+        <div class="plan-items">
+          <fieldset v-for="(item, index) in items" :key="item.key" class="plan-item">
+            <legend class="sr-only">测试项 {{ index + 1 }}</legend>
+            <div class="row-between">
+              <h3 class="plan-item-title">测试项 {{ index + 1 }}</h3>
+              <button class="btn btn--quiet btn--sm" type="button" :disabled="submitting || items.length <= 1" @click="removeItem(index)">移除</button>
             </div>
-            <div class="urls-section">
-              <label class="urls-label">URL 列表 <span class="required">*</span></label>
-              <div v-for="(_url, urlIdx) in item.urls" :key="urlIdx" class="url-row">
+
+            <div class="form-grid">
+              <label class="field" :for="`plan-item-type-${item.key}`">
+                <span class="field-label">测试类型</span>
+                <span class="select-wrap">
+                  <select :id="`plan-item-type-${item.key}`" v-model="item.taskType" :disabled="submitting" @change="resetItemMetrics(item)">
+                    <option v-for="type in TASK_TYPES" :key="type" :value="type">{{ TASK_TYPE_LABELS[type] }}</option>
+                  </select>
+                </span>
+              </label>
+              <label class="field" :for="`plan-item-mode-${item.key}`">
+                <span class="field-label">测试模式</span>
+                <span class="select-wrap">
+                  <select :id="`plan-item-mode-${item.key}`" v-model="item.mode" :disabled="submitting" @change="resetItemMetrics(item)">
+                    <option value="quick">快速模式</option>
+                    <option value="full">完整模式</option>
+                  </select>
+                </span>
+              </label>
+              <label class="field field--wide" :for="`plan-item-target-${item.key}`">
+                <span class="field-label">目标</span>
                 <input
-                  v-model="item.urls[urlIdx]"
+                  :id="`plan-item-target-${item.key}`"
+                  v-model="item.target"
                   type="text"
-                  class="form-input url-input"
-                  placeholder="https://example.com"
+                  :disabled="submitting"
+                  :placeholder="item.taskType === 'ping' ? 'example.com' : 'https://example.com/page'"
+                  :aria-invalid="inlineTargetError(item) ? 'true' : undefined"
+                  spellcheck="false"
                 />
-                <button class="url-remove" @click="removeUrlFromItem(idx, urlIdx)">×</button>
+                <span v-if="inlineTargetError(item)" class="field-error" role="alert">{{ inlineTargetError(item) }}</span>
+                <span v-else class="field-help">{{ item.taskType === 'ping' ? '主机名或 IP 地址，不含 / 或 @。' : '带主机名的 http(s) 绝对 URL。' }}</span>
+              </label>
+              <label class="field" :for="`plan-item-repeat-${item.key}`">
+                <span class="field-label">重复次数</span>
+                <input :id="`plan-item-repeat-${item.key}`" v-model.number="item.repeatCount" type="number" min="1" max="100" step="1" :disabled="submitting" />
+              </label>
+              <label class="field" :for="`plan-item-attempts-${item.key}`">
+                <span class="field-label">最多执行次数</span>
+                <input :id="`plan-item-attempts-${item.key}`" v-model.number="item.maxAttempts" type="number" min="1" max="100" step="1" :disabled="submitting" />
+              </label>
+            </div>
+
+            <details class="details item-metrics">
+              <summary>指标（已选 {{ item.metricIds.length }} / {{ availableMetrics(item).length }}）</summary>
+              <div class="details-body">
+                <StateNotice v-if="catalogLoading" kind="loading" title="正在读取指标" compact />
+                <StateNotice v-else-if="catalogError" kind="error" title="指标读取失败" :message="apiErrorMessage(catalogError)" :detail="apiErrorDetail(catalogError)" compact>
+                  <button class="btn btn--secondary btn--sm" type="button" @click="loadCatalog">重试</button>
+                </StateNotice>
+                <div v-else-if="availableMetrics(item).length === 0" class="inline-note" data-tone="warn">当前模式没有可选指标。</div>
+                <div v-else class="metric-grid">
+                  <label v-for="definition in availableMetrics(item)" :key="definition.metric_id" class="metric-choice">
+                    <input v-model="item.metricIds" type="checkbox" :value="definition.metric_id" :disabled="submitting" />
+                    <span><strong>{{ definition.label }}</strong><small>{{ definition.metric_id }}</small></span>
+                  </label>
+                </div>
               </div>
-              <button class="add-url-btn" @click="addUrlToItem(idx)">+ 添加 URL</button>
-            </div>
-            <div v-if="item.task_type === 'website'" style="margin-top:8px">
-              <MetricSelector :model-value="getItemMetrics(idx)" @update:model-value="(v) => setItemMetrics(idx, v)" />
-            </div>
-          </div>
+            </details>
+          </fieldset>
         </div>
       </section>
-    </div>
-  </div>
+
+      <StateNotice v-if="submitError" kind="error" class="mt-16" title="计划保存失败" :message="apiErrorMessage(submitError)" :detail="apiErrorDetail(submitError)" />
+
+      <div v-if="formIssues.length > 0" class="inline-note mt-16" data-tone="fail" role="alert">
+        <p>请先修正以下问题：</p>
+        <ul class="issue-list">
+          <li v-for="issue in formIssues" :key="issue">{{ issue }}</li>
+        </ul>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn--primary" type="submit" :disabled="submitting">{{ submitting ? '正在保存' : editing ? '保存计划' : '创建计划' }}</button>
+        <router-link class="btn btn--ghost" to="/plans">取消</router-link>
+        <span class="muted">保存后返回计划列表。</span>
+      </div>
+    </form>
+  </template>
 </template>
 
 <style scoped>
-.plan-edit-page {
-  max-width: 900px;
-  margin: 0 auto;
-}
-
-.page-header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.back-btn {
-  background: none;
-  border: 1px solid var(--border-color);
-  color: var(--text-secondary);
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  font-size: 13px;
-  transition: all var(--transition-fast);
-}
-
-.back-btn:hover {
-  background: var(--bg-hover);
-  color: var(--text-primary);
-}
-
-.page-title {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--text-primary);
-  flex: 1;
-  margin: 0;
-}
-
-.header-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.action-btn {
-  height: 36px;
-  padding: 0 16px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  color: var(--text-secondary);
-  border-radius: var(--radius-md);
-  font-size: 13px;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.action-btn:hover:not(:disabled) {
-  background: var(--bg-hover);
-  color: var(--text-primary);
-}
-
-.action-btn.primary {
-  background: var(--color-primary);
-  color: white;
-  border: none;
-  font-weight: 600;
-}
-
-.action-btn.primary:hover:not(:disabled) {
-  background: var(--color-primary-active);
-}
-
-.action-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.form-container {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.form-section {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-}
-
-.section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-
 .section-title {
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 16px;
+  line-height: 1.4;
 }
 
-.section-header .section-title {
-  margin-bottom: 0;
-}
-
-.required {
-  color: var(--color-danger);
-}
-
-.form-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.form-row:last-child {
-  margin-bottom: 0;
-}
-
-.form-label {
-  width: 100px;
-  flex-shrink: 0;
-  font-size: 13px;
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-
-.form-input {
-  flex: 1;
-  height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  background: var(--bg-input);
-  color: var(--text-primary);
-  font-size: 14px;
-  transition: all var(--transition-fast);
-}
-
-.form-input:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px var(--color-primary-bg);
-}
-
-/* 开关 */
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 44px;
-  height: 24px;
-  flex-shrink: 0;
-}
-
-.switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--border-color);
-  border-radius: 24px;
-  transition: var(--transition-fast);
-}
-
-.slider::before {
-  content: '';
-  position: absolute;
-  height: 18px;
-  width: 18px;
-  left: 3px;
-  bottom: 3px;
-  background: white;
-  border-radius: 50%;
-  transition: var(--transition-fast);
-}
-
-.switch input:checked + .slider {
-  background: var(--color-primary);
-}
-
-.switch input:checked + .slider::before {
-  transform: translateX(20px);
-}
-
-/* Cron 标签 */
-.cron-tabs {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  background: var(--bg-body);
-  border-radius: var(--radius-md);
-  margin-bottom: 16px;
-  width: fit-content;
-}
-
-.cron-tab {
-  padding: 6px 16px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  font-size: 13px;
-  color: var(--text-secondary);
-  transition: all var(--transition-fast);
-}
-
-.cron-tab.active {
-  background: var(--bg-card);
-  color: var(--text-primary);
-  font-weight: 500;
-  box-shadow: var(--shadow-sm);
-}
-
-.cron-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 8px;
-}
-
-.cron-preset {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  background: var(--bg-body);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.cron-preset:hover {
-  border-color: var(--color-primary);
-}
-
-.cron-preset.active {
-  background: var(--color-primary-bg);
-  border-color: var(--color-primary);
-}
-
-.preset-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--color-primary);
-  opacity: 0.3;
-  flex-shrink: 0;
-}
-
-.cron-preset.active .preset-dot {
-  opacity: 1;
-}
-
-.preset-label {
-  font-size: 13px;
-  color: var(--text-primary);
-}
-
-.cron-custom {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.cron-input {
-  font-family: var(--font-mono);
-  font-size: 16px;
-  font-weight: 600;
-  text-align: center;
-  height: 44px;
-}
-
-.cron-hint {
-  padding: 12px 16px;
-  background: var(--bg-body);
-  border-radius: var(--radius-md);
-  font-size: 12px;
-  color: var(--text-secondary);
-  line-height: 1.8;
-}
-
-.cron-hint code {
-  background: var(--bg-card);
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-family: var(--font-mono);
-  color: var(--color-primary);
-}
-
-.next-run-preview {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.schedule-field {
+  min-width: 0;
   margin-top: 12px;
-  padding: 10px 14px;
-  background: var(--bg-hover);
-  border-radius: var(--radius-sm);
-  color: var(--text-primary);
-  font-size: 13px;
+  padding: 0;
+  border: 0;
 }
 
-.next-run-preview strong {
-  font-weight: 600;
-  color: var(--color-success);
+.schedule-field legend {
+  padding: 0;
 }
 
-/* 测试项 */
-.add-item-btn {
-  height: 32px;
-  padding: 0 14px;
-  border: 1px dashed var(--border-color);
-  background: transparent;
-  color: var(--text-secondary);
-  border-radius: var(--radius-sm);
-  font-size: 13px;
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.choice-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--np-line);
+  border-radius: var(--np-r-md);
+  background: var(--np-surface);
   cursor: pointer;
-  transition: all var(--transition-fast);
 }
 
-.add-item-btn:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-  background: var(--color-primary-bg);
+.choice-card.is-selected {
+  border-color: var(--np-accent);
+  background: var(--np-accent-tint);
 }
 
-.empty-items {
-  text-align: center;
-  padding: 40px 20px;
-  color: var(--text-secondary);
-  border: 1px dashed var(--border-color);
-  border-radius: var(--radius-md);
+.choice-card input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin-top: 3px;
+  accent-color: var(--np-action);
 }
 
-.items-list {
+.choice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.choice-body strong {
+  font-size: 14px;
+}
+
+.choice-body small {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--np-ink-3);
+}
+
+.plan-items {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  margin-top: 14px;
 }
 
-.item-card {
-  background: var(--bg-body);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 14px;
+.batch-toolbar {
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
-.item-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
+.batch-notice {
+  margin-top: 12px;
 }
 
-.type-select {
-  height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  background: var(--bg-card);
-  color: var(--text-primary);
+.batch-panel {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--np-line-strong);
+  border-radius: var(--np-r-lg);
+  background: var(--np-surface-2);
+}
+
+.batch-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.batch-panel > .field-help {
+  margin-top: 6px;
+}
+
+.batch-settings {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 12px;
+}
+
+.batch-text-field {
+  margin-top: 12px;
+}
+
+.batch-text-field textarea {
+  width: 100%;
+  min-height: 220px;
+  font-family: var(--np-font-mono);
   font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.batch-errors {
+  margin-top: 10px;
+}
+
+.batch-actions {
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.plan-item {
+  min-width: 0;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--np-line-strong);
+  border-radius: var(--np-r-lg);
+  background: var(--np-surface);
+}
+
+.plan-item-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.item-metrics {
+  margin-top: 10px;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+.metric-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--np-line);
+  border-radius: var(--np-r-md);
+  background: var(--np-surface);
   cursor: pointer;
 }
 
-.remove-btn {
-  margin-left: auto;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  color: var(--text-secondary);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: all var(--transition-fast);
+.metric-choice input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin-top: 3px;
+  accent-color: var(--np-action);
 }
 
-.remove-btn:hover {
-  background: var(--color-danger);
-  color: white;
-  border-color: var(--color-danger);
-}
-
-.urls-section {
+.metric-choice span {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  min-width: 0;
 }
 
-.urls-label {
+.metric-choice strong {
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.metric-choice small {
   font-size: 12px;
-  color: var(--text-secondary);
-  font-weight: 500;
+  line-height: 1.45;
+  color: var(--np-ink-3);
+  word-break: break-all;
 }
 
-.url-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.issue-list {
+  margin-top: 6px;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 13px;
+  line-height: 1.65;
 }
 
-.url-input {
-  flex: 1;
+@media (max-width: 760px) {
+  .choice-grid,
+  .metric-grid,
+  .batch-settings {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-item {
+    padding: 12px;
+  }
 }
-
-.url-remove {
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  color: var(--text-secondary);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  font-size: 16px;
-}
-
-.url-remove:hover {
-  background: var(--color-danger);
-  color: white;
-  border-color: var(--color-danger);
-}
-
-.add-url-btn {
-  align-self: flex-start;
-  height: 28px;
-  padding: 0 12px;
-  border: 1px dashed var(--border-color);
-  background: transparent;
-  color: var(--text-secondary);
-  border-radius: var(--radius-sm);
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.add-url-btn:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
-</style>
-
-<style scoped>
-.plan-edit-page { max-width:1200px; }.page-title { color:var(--text-primary); font-family:var(--font-display); font-weight:500; letter-spacing:-.05em; }.back-btn,.action-btn,.form-input,.type-select,.cron-tab,.cron-preset { border-color:var(--border-color); border-radius:5px; background:var(--bg-card); color:var(--text-secondary); }.back-btn:hover,.action-btn:hover { border-color:var(--border-color-hover); background:var(--bg-hover); }.action-btn { font-family:var(--font-mono); font-size:10px; }.action-btn.primary,.add-item-btn { border-color:var(--color-primary); background:var(--color-primary); color:#06201f; }.action-btn.primary:hover,.add-item-btn:hover { background:var(--color-primary-active); }.form-container { gap:12px; }.form-section,.item-card { border-color:var(--border-color); border-radius:10px; background:linear-gradient(145deg,var(--bg-card),rgba(15,32,50,.76)); box-shadow:var(--shadow-card); }.section-title { color:var(--text-primary); font-family:var(--font-display); letter-spacing:-.03em; }.form-label { color:var(--text-secondary); font-family:var(--font-mono); font-size:10px; }.form-input,.type-select { background:var(--bg-input); }.form-input:focus,.type-select:focus { border-color:var(--color-primary); box-shadow:0 0 0 3px var(--color-primary-bg); }.cron-tabs { border-bottom-color:var(--border-color); }.cron-tab.active,.cron-preset.active { border-color:var(--border-bright); background:var(--color-primary-bg); color:var(--color-primary); }.preset-dot { background:var(--color-primary); }.cron-hint,.next-run-preview { border-color:var(--border-color); background:var(--bg-alt); color:var(--text-secondary); }.cron-hint code { color:var(--color-primary); }.item-header,.url-row { border-color:var(--border-color); }.empty-items { border-color:var(--border-color); color:var(--text-tertiary); }.remove-item-btn { color:var(--color-danger); }.switch input:checked + .slider { background:var(--color-primary); }
-@media (max-width:650px) { .page-header { align-items:stretch; gap:14px; flex-direction:column; }.header-actions { width:100%; }.header-actions .action-btn { flex:1; }.form-row { align-items:stretch; flex-direction:column; }.section-header { align-items:flex-start; gap:12px; flex-direction:column; }.section-header > div { width:100%; }.cron-grid { grid-template-columns:1fr; } }
-</style>
-
-<style scoped>
-.form-section,.item-card { background:var(--panel-gradient); }
-@media (max-width:760px) { .plan-edit-page { max-width:none; }.page-header { align-items:stretch; }.header-actions { display:grid; grid-template-columns:1fr 1fr; }.form-section,.item-card { padding:16px; }.section-header > div { display:grid !important; grid-template-columns:1fr 1fr; gap:8px; }.section-header > div .add-item-btn { grid-column:1 / -1; }.url-row { align-items:stretch; flex-direction:column; }.url-row .form-input { width:100%; }.remove-url-btn { width:100%; } }
-@media (max-width:430px) { .header-actions,.section-header > div { grid-template-columns:1fr; }.section-header > div .add-item-btn { grid-column:auto; } }
 </style>

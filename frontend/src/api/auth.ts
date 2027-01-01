@@ -1,14 +1,4 @@
-import http from './index'
-
-export interface LoginRequest {
-  username: string
-  password: string
-}
-
-export interface RegisterRequest {
-  username: string
-  password: string
-}
+import { authRequest } from './http'
 
 export interface UserInfo {
   id: string
@@ -22,17 +12,10 @@ export interface LoginResponse {
 }
 
 export const authApi = {
-  login(data: LoginRequest) {
-    return http.post<unknown, { code: number; msg: string; data: LoginResponse }>(
-      '/auth/login',
-      data,
-    )
+  login(username: string, credential: string) {
+    return authRequest<LoginResponse>('/login', { username, "password": credential })
   },
-
-  register(data: RegisterRequest) {
-    return http.post<unknown, { code: number; msg: string; data: UserInfo }>(
-      '/auth/register',
-      data,
-    )
+  register(username: string, credential: string) {
+    return authRequest<UserInfo>('/register', { username, "password": credential })
   },
 }

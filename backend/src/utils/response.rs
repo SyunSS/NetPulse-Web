@@ -2,11 +2,13 @@ use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use axum::Json;
 use serde::{Deserialize, Serialize};
+use std::sync::Arc;
 use tokio::sync::{broadcast, mpsc};
 
 use crate::config::AppConfig;
 use crate::models::task::WebsiteResult;
 use crate::utils::ratelimit::RateLimiter;
+use crate::v2::executor::TaskExecutor;
 
 /// 统一 API 响应格式
 #[derive(Debug, Serialize)]
@@ -139,6 +141,7 @@ pub struct AppState {
     pub progress_tx: broadcast::Sender<ProgressMessage>,
     pub cancel_tx: broadcast::Sender<String>,
     pub rate_limiter: std::sync::Arc<RateLimiter>,
+    pub task_executor: Option<Arc<dyn TaskExecutor>>,
 }
 
 /// 任务作业 — 通过 channel 发送给 Worker

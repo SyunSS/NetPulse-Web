@@ -1,380 +1,215 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
-import { useRouter } from 'vue-router'
-import { useDialog, useMessage } from 'naive-ui'
+import { onMounted, ref } from 'vue'
+import { legacyRequest, apiErrorDetail, apiErrorMessage } from '@/api/http'
+import { v2Api } from '@/api/v2'
+import AccountAdmin from '@/components/AccountAdmin.vue'
+import StateNotice from '@/components/StateNotice.vue'
 import { useAuthStore } from '@/stores/auth'
-import { useDark } from '@/utils/theme'
-import http, { getErrorMessage } from '@/api/index'
-import { videoCookieApi, type VideoCookieBackup, type VideoCookieStatus } from '@/api/video-cookie'
+import { usePrefsStore } from '@/stores/prefs'
+import { openGuide, resetGuideMemory } from '@/utils/guide'
 
-const router = useRouter()
-const message = useMessage()
-const authStore = useAuthStore()
-const { isDark, toggleDark } = useDark()
-
-interface User {
-  id: string
-  username: string
-  role: string
+interface HealthInfo {
+  status: string
+  service: string
+  version: string
 }
 
-const users = ref<User[]>([])
-const loading = ref(false)
-const isAdmin = computed(() => authStore.isAdmin)
-const cookiePlatforms = ref<string[]>([])
-const cookieStatuses = ref<VideoCookieStatus[]>([])
-const cookieLoading = ref(false)
-const cookieImporting = ref(false)
-const cookieBackupImporting = ref(false)
-const cookieStatusMap = computed(() => new Map(cookieStatuses.value.map(item => [item.platform, item])))
+const auth = useAuthStore()
+const prefs = usePrefsStore()
 
-const platformLabels: Record<string, string> = {
-  youtube: 'YouTube',
-  bilibili: 'Bilibili',
-  sohu: '搜狐视频',
-  youku: '优酷',
-  mgtv: '芒果TV',
-  pptv: 'PPTV',
-  qq: '腾讯视频',
+const TIMEZONES = [
+  'UTC',
+  'Asia/Shanghai',
+  'Asia/Tokyo',
+  'Asia/Singapore',
+  'Asia/Kolkata',
+  'Europe/London',
+  'Europe/Berlin',
+  'America/New_York',
+  'America/Los_Angeles',
+  'Australia/Sydney',
+]
+
+const health = ref<HealthInfo | null>(null)
+const healthLoading = ref(false)
+const healthError = ref<unknown>(null)
+const catalogVersion = ref('')
+const metricCount = ref<number | null>(null)
+const modeCount = ref<number | null>(null)
+const catalogLoading = ref(false)
+const catalogError = ref<unknown>(null)
+const tipReset = ref(false)
+
+function resetStartTip(): void {
+  resetGuideMemory()
+  tipReset.value = true
 }
 
-async function fetchUsers() {
-  loading.value = true
+async function loadHealth(): Promise<void> {
+  healthLoading.value = true
+  healthError.value = null
   try {
-    const res = await http.get('/admin/users')
-    users.value = res.data || []
-  } catch (e: any) {
-    message.error(e.message || '加载用户列表失败')
+    health.value = await legacyRequest<HealthInfo>({ method: 'GET', url: '/health' })
+  } catch (cause) {
+    healthError.value = cause
   } finally {
-    loading.value = false
+    healthLoading.value = false
   }
 }
 
-async function fetchCookieStatus() {
-  if (!isAdmin.value) return
-  cookieLoading.value = true
+async function loadCatalog(): Promise<void> {
+  catalogLoading.value = true
+  catalogError.value = null
   try {
-    const res = await videoCookieApi.list()
-    cookiePlatforms.value = res.data.platforms
-    cookieStatuses.value = res.data.cookies
-  } catch (e: unknown) {
-    message.error(getErrorMessage(e, '加载视频 Cookie 状态失败'))
+    const catalog = await v2Api.metrics()
+    catalogVersion.value = catalog.catalog_version
+    metricCount.value = catalog.metrics.length
+    modeCount.value = catalog.modes.length
+  } catch (cause) {
+    catalogError.value = cause
   } finally {
-    cookieLoading.value = false
+    catalogLoading.value = false
   }
 }
 
-async function handleCookieImport(event: Event) {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = ''
-  if (!file) return
-  cookieImporting.value = true
-  try {
-    const parsed = JSON.parse(await file.text())
-    const cookies = extractCookieArray(parsed)
-    if (!cookies) throw new Error('Cookie JSON 必须是数组，或包含 cookies 数组字段')
-    const platform = detectCookiePlatform(cookies)
-    if (!platform) throw new Error('无法从 Cookie JSON 推断平台，请确认文件来自受支持的视频站点')
-    await videoCookieApi.importJson(platform, cookies)
-    message.success(`${platformLabels[platform] || platform} Cookie 已加密保存`)
-    await fetchCookieStatus()
-  } catch (e: unknown) {
-    message.error(getErrorMessage(e, 'Cookie 导入失败'))
-  } finally {
-    cookieImporting.value = false
-  }
-}
-
-async function handleBackupImport(event: Event) {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = ''
-  if (!file) return
-  cookieBackupImporting.value = true
-  try {
-    const backup = JSON.parse(await file.text()) as VideoCookieBackup
-    if (!backup.encrypted_payload || !backup.platform) throw new Error('不是有效的视频 Cookie 加密备份')
-    await videoCookieApi.importBackup(backup)
-    message.success('视频 Cookie 加密备份已恢复')
-    await fetchCookieStatus()
-  } catch (e: unknown) {
-    message.error(getErrorMessage(e, '加密备份恢复失败'))
-  } finally {
-    cookieBackupImporting.value = false
-  }
-}
-
-function extractCookieArray(value: unknown): unknown[] | null {
-  if (Array.isArray(value)) return value
-  if (value && typeof value === 'object' && Array.isArray((value as { cookies?: unknown }).cookies)) {
-    return (value as { cookies: unknown[] }).cookies
-  }
-  return null
-}
-
-function detectCookiePlatform(value: unknown[]): string | null {
-  if (value.length === 0) return null
-  const domains = value
-    .map(item => item && typeof item === 'object' && typeof (item as { domain?: unknown }).domain === 'string'
-      ? (item as { domain: string }).domain.toLowerCase()
-      : '')
-    .join(' ')
-  if (domains.includes('youtube.com') || domains.includes('google.com')) return 'youtube'
-  if (domains.includes('bilibili.com') || domains.includes('b23.tv')) return 'bilibili'
-  if (domains.includes('sohu.com')) return 'sohu'
-  if (domains.includes('youku.com') || domains.includes('tudou.com')) return 'youku'
-  if (domains.includes('mgtv.com') || domains.includes('hunantv.com')) return 'mgtv'
-  if (domains.includes('pptv.com') || domains.includes('pps.tv')) return 'pptv'
-  if (domains.includes('qq.com')) return 'qq'
-  return null
-}
-
-async function exportCookieBackup(platform: string) {
-  try {
-    const res = await videoCookieApi.exportBackup(platform)
-    const blob = new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = `netpulse-${platform}-cookie-backup.json`
-    anchor.click()
-    URL.revokeObjectURL(url)
-    message.success('加密备份已导出，文件不能脱离原加密密钥使用')
-  } catch (e: unknown) {
-    message.error(getErrorMessage(e, '加密备份导出失败'))
-  }
-}
-
-async function removeCookies(platform: string) {
-  try {
-    await videoCookieApi.remove(platform)
-    message.success('视频 Cookie 已删除')
-    await fetchCookieStatus()
-  } catch (e: unknown) {
-    message.error(getErrorMessage(e, '删除 Cookie 失败'))
-  }
-}
-
-async function updateRole(userId: string, role: string) {
-  try {
-    await http.post('/admin/users/role', { user_id: userId, role })
-    message.success('权限已更新')
-    fetchUsers()
-  } catch (e: any) {
-    message.error(e.message || '更新失败')
-  }
-}
-
-async function deleteUser(userId: string, username: string) {
-  const dialog = useDialog()
-  dialog.warning({
-    title: '删除用户',
-    content: `确认删除用户「${username}」？此操作不可撤销。`,
-    positiveText: '确认删除',
-    negativeText: '取消',
-    onPositiveClick: async () => {
-      try {
-        await http.delete(`/admin/users/${userId}`)
-        message.success(`用户「${username}」已删除`)
-        fetchUsers()
-      } catch (e: any) {
-        message.error(e.message || '删除失败')
-      }
-    },
-  })
+function timezoneOptions(): string[] {
+  const values = new Set(TIMEZONES)
+  values.add(prefs.timezone)
+  return [...values]
 }
 
 onMounted(() => {
-  if (isAdmin.value) {
-    fetchUsers()
-    fetchCookieStatus()
-  }
+  void loadHealth()
+  void loadCatalog()
 })
 </script>
 
 <template>
-  <div class="settings-page">
-    <div class="settings-section">
-      <h2 class="section-title">个人信息</h2>
-      <div class="info-grid">
-        <div class="info-item">
-          <span class="info-label">用户名</span>
-          <strong>{{ authStore.user?.username }}</strong>
-        </div>
-        <div class="info-item">
-          <span class="info-label">角色</span>
-          <span class="status-tag" :class="isAdmin ? 'status-completed' : 'status-pending'">
-            {{ isAdmin ? '管理员' : '普通用户' }}
-          </span>
-        </div>
-      </div>
+  <header class="page-head">
+    <div>
+      <h1>设置</h1>
+      <p class="page-subtitle">本页保存浏览器本地偏好，并读取服务状态与指标版本；不写入后端配置。</p>
     </div>
+  </header>
 
-    <div class="settings-section">
-      <h2 class="section-title">外观</h2>
-      <div class="setting-row">
-        <div>
-          <div class="setting-label">深色模式</div>
-          <div class="setting-desc">切换浅色/深色主题</div>
-        </div>
-        <label class="switch">
-          <input type="checkbox" :checked="isDark" @change="toggleDark" />
-          <span class="slider"></span>
-        </label>
-      </div>
-    </div>
+  <div class="settings-grid">
+    <section class="panel panel-pad" aria-labelledby="appearance-title">
+      <h2 id="appearance-title" class="section-title">界面与时间</h2>
+      <p class="field-help">偏好保存在当前浏览器里，只影响这台设备。概览默认使用这里的时区。</p>
 
-    <div v-if="isAdmin" class="settings-section">
-      <div class="section-header">
-        <h2 class="section-title">用户管理</h2>
-        <button class="refresh-btn" :disabled="loading" @click="fetchUsers">刷新</button>
-      </div>
-      <div v-if="loading" class="loading-text">加载中...</div>
-      <div v-else-if="users.length === 0" class="empty-text">暂无用户</div>
-      <div v-else class="user-list">
-        <div v-for="u in users" :key="u.id" class="user-row">
-          <div class="user-info">
-            <div class="user-avatar">{{ u.username.charAt(0).toUpperCase() }}</div>
-            <div>
-              <div class="user-name">{{ u.username }}</div>
-              <div class="user-role-text">{{ u.role === 'admin' ? '管理员' : '普通用户' }}</div>
-            </div>
-          </div>
-          <div class="user-actions">
-            <select
-              class="role-select"
-              :value="u.role"
-              @change="(e: any) => updateRole(u.id, e.target.value)"
-            >
-              <option value="user">普通用户</option>
-              <option value="admin">管理员</option>
-            </select>
-            <button class="delete-btn" @click="deleteUser(u.id, u.username)" title="删除用户">
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 4h10M5 4V2.5A.5.5 0 0 1 5.5 2h3a.5.5 0 0 1 .5.5V4m1 0v7.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-          </div>
+      <div class="field mt-16">
+        <span class="field-label">主题</span>
+        <div class="theme-switch settings-theme" role="group" aria-label="界面主题">
+          <button type="button" :aria-pressed="prefs.theme === 'light'" @click="prefs.setTheme('light')">浅色</button>
+          <button type="button" :aria-pressed="prefs.theme === 'dark'" @click="prefs.setTheme('dark')">深色</button>
         </div>
       </div>
-    </div>
 
-    <div v-if="isAdmin" class="settings-section">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">视频登录态</h2>
-          <p class="section-desc">导入浏览器扩展导出的 Cookie JSON。系统按平台白名单校验后加密保存，只在对应视频站点注入。</p>
-        </div>
-        <button class="refresh-btn" :disabled="cookieLoading" @click="fetchCookieStatus">刷新</button>
-      </div>
-      <div class="cookie-actions">
-        <label class="file-btn" :class="{ disabled: cookieImporting }">
-          {{ cookieImporting ? '导入中...' : '导入浏览器 Cookie JSON' }}
-          <input type="file" accept=".json,application/json" :disabled="cookieImporting" @change="handleCookieImport" />
-        </label>
-        <label class="file-btn secondary" :class="{ disabled: cookieBackupImporting }">
-          {{ cookieBackupImporting ? '恢复中...' : '恢复加密备份' }}
-          <input type="file" accept=".json,application/json" :disabled="cookieBackupImporting" @change="handleBackupImport" />
-        </label>
-      </div>
-      <div v-if="cookieLoading" class="loading-text">加载中...</div>
-      <div v-else class="cookie-list">
-        <div v-for="platform in cookiePlatforms" :key="platform" class="cookie-row">
-          <div>
-            <div class="cookie-platform">{{ platformLabels[platform] || platform }}</div>
-            <div v-if="cookieStatusMap.get(platform)" class="cookie-meta">
-              {{ cookieStatusMap.get(platform)?.cookie_count }} 个 Cookie · {{ cookieStatusMap.get(platform)?.domains.join(', ') }}
-            </div>
-            <div v-else class="cookie-meta">未配置登录态，任务将匿名播放</div>
-          </div>
-          <div class="cookie-row-actions" v-if="cookieStatusMap.get(platform)">
-            <button class="refresh-btn" @click="exportCookieBackup(platform)">导出加密备份</button>
-            <button class="delete-btn" title="删除登录态" @click="removeCookies(platform)">删除</button>
-          </div>
-        </div>
-      </div>
-      <p class="security-note">原始 Cookie 不会回传展示，也不会写入任务日志。加密密钥保存在容器的 `/app/storage`，请和数据库一起备份并限制目录权限。</p>
-    </div>
+      <label class="field mt-16" for="settings-timezone">
+        <span class="field-label">默认时区</span>
+        <span class="select-wrap">
+          <select id="settings-timezone" :value="prefs.timezone" @change="prefs.setTimezone(($event.target as HTMLSelectElement).value)">
+            <option v-for="zone in timezoneOptions()" :key="zone" :value="zone">{{ zone }}</option>
+          </select>
+        </span>
+        <span class="field-help">用于质量概览的默认查询时区；小时、日、周、月桶边界按该时区计算。</span>
+      </label>
+    </section>
 
-    <div class="settings-section">
-      <h2 class="section-title">账户</h2>
-      <button class="danger-btn" @click="authStore.logout(); router.push('/login')">
-        退出登录
-      </button>
-    </div>
+    <section class="panel panel-pad" aria-labelledby="account-title">
+      <h2 id="account-title" class="section-title">当前账号</h2>
+      <p class="field-help">账号信息随本地会话保存；本页不提供密码修改。</p>
+      <div class="task-meta-grid mt-16">
+        <div class="fact"><span class="fact-name">用户名</span><span class="fact-value">{{ auth.user?.username || '—' }}</span></div>
+        <div class="fact"><span class="fact-name">角色</span><span class="fact-value">{{ auth.isAdmin ? '管理员' : '用户' }}</span></div>
+        <div class="fact"><span class="fact-name">用户 ID</span><span class="fact-value mono" style="font-size:12.5px">{{ auth.user?.id || '—' }}</span></div>
+      </div>
+      <p v-if="auth.isAdmin" class="inline-note mt-16">下方用户管理与平台授权状态调用现有管理接口；平台授权状态只读展示，不导入、导出或删除会话凭据。</p>
+      <p v-else class="inline-note mt-16" data-tone="warn">后端配置不在此页面修改；界面不提供模拟保存。</p>
+    </section>
+
+    <section class="panel panel-pad settings-guide" aria-labelledby="guide-title">
+      <h2 id="guide-title" class="section-title">使用指引</h2>
+      <p class="field-help">想重新了解「选类型与模式 → 发起测试 → 看懂结果 → 处理受限与失败 → 导出与汇报」时，可随时打开使用说明。指南在右侧分栏显示，不会打断当前操作。</p>
+      <div class="row mt-16">
+        <button class="btn btn--primary btn--sm" type="button" @click="openGuide()">打开使用说明</button>
+        <button class="btn btn--secondary btn--sm" type="button" @click="resetStartTip">重新显示起步提示</button>
+        <span v-if="tipReset" class="muted" role="status">已重新开启，起步提示会再次出现；可以在任意页面关闭它。</span>
+      </div>
+    </section>
+
+    <AccountAdmin v-if="auth.isAdmin" class="settings-admin" />
+
+    <section class="panel panel-pad" aria-labelledby="server-title">
+      <h2 id="server-title" class="section-title">服务状态</h2>
+      <p class="field-help">读取服务状态与指标列表。</p>
+
+      <StateNotice v-if="healthLoading && !health" kind="loading" title="正在读取健康检查" compact />
+      <StateNotice v-else-if="healthError && !health" kind="error" title="健康检查读取失败" :message="apiErrorMessage(healthError)" :detail="apiErrorDetail(healthError)" compact>
+        <button class="btn btn--secondary btn--sm" type="button" @click="loadHealth">重试</button>
+      </StateNotice>
+      <div v-else-if="health" class="task-meta-grid mt-16">
+        <div class="fact"><span class="fact-name">状态</span><span class="fact-value">{{ health.status }}</span></div>
+        <div class="fact"><span class="fact-name">服务</span><span class="fact-value">{{ health.service }}</span></div>
+        <div class="fact"><span class="fact-name">版本</span><span class="fact-value">{{ health.version }}</span></div>
+      </div>
+
+      <hr class="divider" />
+
+      <StateNotice v-if="catalogLoading && !catalogVersion" kind="loading" title="正在读取指标" compact />
+      <StateNotice v-else-if="catalogError && !catalogVersion" kind="error" title="指标读取失败" :message="apiErrorMessage(catalogError)" :detail="apiErrorDetail(catalogError)" compact>
+        <button class="btn btn--secondary btn--sm" type="button" @click="loadCatalog">重试</button>
+      </StateNotice>
+      <div v-else-if="catalogVersion" class="task-meta-grid mt-16">
+        <div class="fact"><span class="fact-name">指标版本</span><span class="fact-value">{{ catalogVersion }}</span></div>
+        <div class="fact"><span class="fact-name">指标数量</span><span class="fact-value">{{ metricCount ?? '—' }}</span></div>
+        <div class="fact"><span class="fact-name">测试模式数量</span><span class="fact-value">{{ modeCount ?? '—' }}</span></div>
+      </div>
+      <p class="field-help mt-16">任务、概览、计划、旧任务与导出接口的可用状态见对应页面。</p>
+    </section>
   </div>
+
+  <p class="page-note">浏览器本地偏好不写入后端；清理站点数据会重置主题、时区、使用说明进度与起步提示。登录状态沿用现有本地存储结构。</p>
 </template>
 
 <style scoped>
-.settings-page { max-width: 800px; margin: 0 auto; }
-.settings-section {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  margin-bottom: 16px;
+.settings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
 }
-.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-.section-title { font-size: 16px; font-weight: 600; margin: 0 0 16px 0; }
-.section-header .section-title { margin-bottom: 0; }
-.section-desc { margin: -8px 0 0; color: var(--text-tertiary); font-size: 12px; line-height: 1.6; max-width: 560px; }
-.info-grid { display: flex; flex-direction: column; gap: 12px; }
-.info-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--bg-body); border-radius: var(--radius-md); }
-.info-label { color: var(--text-secondary); font-size: 13px; }
-.setting-row { display: flex; align-items: center; justify-content: space-between; }
-.setting-label { font-weight: 500; }
-.setting-desc { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
-.refresh-btn {
-  height: 32px; padding: 0 14px;
-  border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-secondary);
-  border-radius: var(--radius-sm); cursor: pointer; font-size: 13px;
-}
-.loading-text, .empty-text { text-align: center; padding: 20px; color: var(--text-tertiary); font-size: 13px; }
-.user-list { display: flex; flex-direction: column; gap: 8px; }
-.user-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--bg-body); border-radius: var(--radius-md); }
-.user-info { display: flex; align-items: center; gap: 10px; }
-.user-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--color-primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; }
-.user-name { font-size: 13px; font-weight: 500; }
-.user-role-text { font-size: 11px; color: var(--text-tertiary); }
-.role-select { height: 32px; padding: 0 10px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-card); color: var(--text-primary); font-size: 13px; cursor: pointer; }
-.user-actions { display: flex; align-items: center; gap: 8px; }
-.delete-btn {
-  width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
-  border: 1px solid transparent; background: transparent; border-radius: var(--radius-sm);
-  cursor: pointer; transition: all var(--transition-fast);
-}
-.delete-btn:hover { background: rgba(208,48,80,0.1); color: var(--color-danger); }
-.danger-btn { height: 36px; padding: 0 16px; border: 1px solid var(--color-danger); background: var(--bg-card); color: var(--color-danger); border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; }
-.danger-btn:hover { background: var(--color-danger); color: white; }
-.cookie-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
-.file-btn { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: var(--radius-sm); background: var(--color-primary); color: #fff; cursor: pointer; font-size: 13px; }
-.file-btn.secondary { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color); }
-.file-btn.disabled { opacity: .6; pointer-events: none; }
-.file-btn input { display: none; }
-.cookie-list { display: flex; flex-direction: column; gap: 8px; }
-.cookie-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; background: var(--bg-body); border-radius: var(--radius-md); }
-.cookie-platform { font-size: 13px; font-weight: 600; }
-.cookie-meta { color: var(--text-tertiary); font-size: 11px; margin-top: 4px; word-break: break-word; }
-.cookie-row-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.cookie-row-actions .delete-btn { width: auto; padding: 0 10px; color: var(--color-danger); border: 1px solid rgba(208,48,80,.35); font-size: 12px; }
-.security-note { margin: 16px 0 0; color: var(--text-tertiary); font-size: 11px; line-height: 1.6; }
-.switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
-.switch input { opacity: 0; width: 0; height: 0; }
-.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: var(--border-color); border-radius: 24px; transition: var(--transition-fast); }
-.slider::before { content: ''; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: var(--transition-fast); }
-.switch input:checked + .slider { background: var(--color-primary); }
-.switch input:checked + .slider::before { transform: translateX(20px); }
-@media (max-width: 640px) {
-  .cookie-row { align-items: flex-start; flex-direction: column; }
-  .cookie-row-actions { width: 100%; }
-  .cookie-row-actions .refresh-btn, .cookie-row-actions .delete-btn { flex: 1; }
-}
-</style>
 
-<style scoped>
-.settings-page { max-width:900px; }.settings-section { position:relative; overflow:hidden; border-color:var(--border-color); border-radius:10px; background:linear-gradient(145deg,var(--bg-card),rgba(15,32,50,.76)); box-shadow:var(--shadow-card); }.settings-section::before { position:absolute; top:0; left:0; width:2px; height:36px; background:var(--color-primary); content:''; }.section-title { color:var(--text-primary); font-family:var(--font-display); letter-spacing:-.03em; }.section-desc,.setting-desc,.cookie-meta,.security-note { color:var(--text-secondary); }.info-item,.user-row,.cookie-row { border:1px solid var(--border-color); background:var(--bg-alt); }.info-label { color:var(--text-tertiary); font-family:var(--font-mono); font-size:10px; }.user-avatar { border:1px solid var(--border-bright); background:var(--color-primary-bg); color:var(--color-primary); }.user-role-text { color:var(--text-tertiary); font-family:var(--font-mono); font-size:9px; }.refresh-btn,.role-select { border-color:var(--border-color); border-radius:5px; background:var(--bg-input); color:var(--text-secondary); font-family:var(--font-mono); font-size:10px; }.refresh-btn:hover { border-color:var(--border-color-hover); background:var(--bg-hover); }.file-btn { border:1px solid var(--color-primary); border-radius:5px; background:var(--color-primary); color:#06201f; font-family:var(--font-mono); font-size:10px; }.file-btn.secondary { border-color:var(--border-color); background:transparent; color:var(--text-secondary); }.file-btn.secondary:hover { border-color:var(--border-color-hover); }.danger-btn { border-color:var(--color-danger); border-radius:5px; background:transparent; color:var(--color-danger); font-family:var(--font-mono); font-size:10px; }.danger-btn:hover { background:var(--color-danger); color:#27120d; }.switch input:checked + .slider { background:var(--color-primary); }
-</style>
+.settings-grid > * {
+  min-width: 0;
+}
 
-<style scoped>
-.settings-section { background:var(--panel-gradient); }
-@media (max-width:760px) { .settings-page { max-width:none; }.settings-section { padding:18px; }.section-header { align-items:flex-start; gap:12px; flex-direction:column; }.setting-row,.info-item,.user-row { align-items:flex-start; gap:12px; flex-direction:column; }.user-actions,.cookie-actions,.cookie-row-actions { width:100%; }.role-select,.refresh-btn,.file-btn,.danger-btn { min-height:36px; }.user-actions { display:grid; grid-template-columns:1fr auto; }.cookie-actions { display:grid; grid-template-columns:1fr; }.cookie-row { align-items:flex-start; flex-direction:column; }.cookie-row-actions { display:grid; grid-template-columns:1fr 1fr; } }
+.settings-grid > :last-child {
+  grid-column: 1 / -1;
+}
+
+.settings-admin,
+.settings-guide {
+  grid-column: 1 / -1;
+}
+
+.settings-theme {
+  max-width: 240px;
+}
+
+.section-title {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+@media (max-width: 900px) {
+  .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-grid > :last-child {
+    grid-column: auto;
+  }
+}
 </style>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>质量概览 · NetPulse</title>
+  <script>try { const t = localStorage.getItem('np.theme'); if (t === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (_) {}</script>
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/components.css">
+  <link rel="stylesheet" href="assets/pages.css">
+  <script defer src="assets/data.js"></script>
+  <script defer src="assets/ui.js"></script>
+  <script defer src="assets/overview.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div id="app" class="app">
+    <aside id="sidebar" class="sidebar"></aside>
+    <button id="navScrim" class="nav-scrim" type="button" aria-label="关闭导航" hidden></button>
+    <header id="mobilebar" class="mobilebar"></header>
+    <main id="main" class="main" tabindex="-1">
+      <div class="main-inner">
+        <header class="page-head">
+          <div>
+            <h1>质量概览</h1>
+            <p class="page-subtitle">查看各类测试是否正常，以及异常影响了哪些目标。</p>
+          </div>
+          <div class="page-head-actions">
+            <span class="sample-tag">示例数据</span>
+            <a class="btn btn--primary" href="report.html" data-report-link>汇报视图</a>
+          </div>
+        </header>
+
+        <section class="panel filters" aria-label="筛选条件">
+          <div class="filter-grid">
+            <label class="field" for="rangeSelect"><span class="field-label">时段</span><span class="select-wrap"><select id="rangeSelect"></select></span></label>
+            <label class="field field--demo" for="platformSelect"><span class="field-label">视频平台</span><span class="select-wrap"><select id="platformSelect"></select></span></label>
+            <label class="field" for="modeSelect"><span class="field-label">测试模式</span><span class="select-wrap"><select id="modeSelect"></select></span></label>
+            <label class="field field--demo" for="scenarioSelect"><span class="field-label">示例场景</span><span class="select-wrap"><select id="scenarioSelect"></select></span></label>
+          </div>
+          <div id="customRange" class="custom-range" hidden>
+            <label class="field" for="customStart"><span class="field-label">开始时间</span><input id="customStart" type="datetime-local"></label>
+            <label class="field" for="customEnd"><span class="field-label">结束时间</span><input id="customEnd" type="datetime-local"></label>
+            <button id="applyCustom" class="btn btn--primary" type="button">应用时段</button>
+            <button id="cancelCustom" class="btn btn--quiet" type="button">取消</button>
+            <p id="customError" class="field-error" role="alert" hidden></p>
+          </div>
+          <div id="filterMeta" class="filter-meta"></div>
+        </section>
+
+        <section id="verdict" class="verdict">
+          <p id="verdictLead" class="verdict-lead"></p>
+          <p id="verdictCompare" class="verdict-compare"></p>
+          <p id="verdictSeparate" class="verdict-separate"></p>
+        </section>
+
+        <section id="emptyState" class="panel empty-state" hidden>
+          <h2>所选时段没有测试记录</h2>
+          <p id="emptyMessage">可以扩大时段或清除筛选。没有测试的时段不会显示为正常。</p>
+          <div>
+            <button id="emptyReset" class="btn btn--primary" type="button">清除筛选</button>
+            <button id="emptyExample" class="btn btn--quiet" type="button">查看含异常示例</button>
+          </div>
+        </section>
+
+        <section id="qualitySection" class="panel quality-section">
+          <div class="section-head">
+            <div>
+              <h2>四类测试，同一段时间</h2>
+              <p>每一列对应同一时段，点击有时段记录的格子查看样本和原因。</p>
+            </div>
+          </div>
+          <div id="timelineMount" class="quality-panel"></div>
+        </section>
+
+        <section id="attentionSection" class="attention-section" aria-labelledby="attentionTitle">
+          <div class="section-head">
+            <div>
+              <h2 id="attentionTitle">需要关注</h2>
+              <p id="attentionSub">失败、访问受限和采集失败分别列出。</p>
+            </div>
+          </div>
+          <div id="attentionMount"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div id="drawerScrim" class="drawer-scrim" hidden></div>
+  <aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+    <header class="drawer-head">
+      <div>
+        <p class="drawer-kicker">时段样本</p>
+        <h2 id="drawerTitle"></h2>
+      </div>
+      <button id="drawerClose" class="icon-btn" type="button" aria-label="关闭样本详情"></button>
+    </header>
+    <div id="drawerBody" class="drawer-body"></div>
+  </aside>
+</body>
+</html>

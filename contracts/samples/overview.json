@@ -1,0 +1,451 @@
+{
+  "generated_at": "2026-01-01T01:01:00.000Z",
+  "query": {
+    "from": "2026-01-01T00:00:00.000Z",
+    "to": "2026-01-01T01:00:00.000Z",
+    "timezone": "Asia/Shanghai",
+    "granularity": "total",
+    "dimensions": [
+      "target",
+      "task_type",
+      "mode",
+      "platform"
+    ],
+    "metrics": [
+      {
+        "metric_id": "website.response_status",
+        "aggregation": "success_ratio"
+      },
+      {
+        "metric_id": "website.lcp_ms",
+        "aggregation": "mean"
+      },
+      {
+        "metric_id": "video.http_status",
+        "aggregation": "success_ratio"
+      },
+      {
+        "metric_id": "video.startup_ms",
+        "aggregation": "mean"
+      },
+      {
+        "metric_id": "video.manifest_bytes",
+        "aggregation": "sum"
+      }
+    ],
+    "filters": {},
+    "comparison": "previous_period",
+    "anomaly_rule": {
+      "minimum_denominator": 2,
+      "relative_change_threshold": 0.2
+    }
+  },
+  "series": [
+    {
+      "bucket_start": null,
+      "dimensions": {
+        "task_type": "video",
+        "mode": "full",
+        "target": "https://drm.example.test/watch/7",
+        "platform": "unknown"
+      },
+      "aggregates": [
+        {
+          "metric_id": "video.http_status",
+          "definition_version": "1.0.0",
+          "unit": "ratio",
+          "aggregation": "success_ratio",
+          "value": 1.0,
+          "numerator": 1,
+          "denominator": 1,
+          "status": "observed",
+          "counts": {
+            "observed": 1,
+            "nullable": 0,
+            "not_collected": 0,
+            "unsupported": 0,
+            "collection_failed": 0,
+            "blocked": 0
+          }
+        },
+        {
+          "metric_id": "video.startup_ms",
+          "definition_version": "1.0.0",
+          "unit": "ms",
+          "aggregation": "mean",
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "status": "blocked",
+          "counts": {
+            "observed": 0,
+            "nullable": 0,
+            "not_collected": 0,
+            "unsupported": 0,
+            "collection_failed": 0,
+            "blocked": 1
+          }
+        },
+        {
+          "metric_id": "video.manifest_bytes",
+          "definition_version": "1.0.0",
+          "unit": "byte",
+          "aggregation": "sum",
+          "value": 128.0,
+          "numerator": 128.0,
+          "denominator": 1,
+          "status": "observed",
+          "counts": {
+            "observed": 1,
+            "nullable": 0,
+            "not_collected": 0,
+            "unsupported": 0,
+            "collection_failed": 0,
+            "blocked": 0
+          }
+        }
+      ],
+      "completeness": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      },
+      "playback": {
+        "played": 0,
+        "failed": 0,
+        "blocked": 1,
+        "not_started": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "execution": {
+        "planned": 1,
+        "not_started": 0,
+        "running": 0,
+        "completed": 1,
+        "failed": 0,
+        "cancelled": 0
+      }
+    },
+    {
+      "bucket_start": null,
+      "dimensions": {
+        "task_type": "video",
+        "mode": "quick",
+        "target": "https://video.example.test/watch/42",
+        "platform": "generic"
+      },
+      "aggregates": [
+        {
+          "metric_id": "video.http_status",
+          "definition_version": "1.0.0",
+          "unit": "ratio",
+          "aggregation": "success_ratio",
+          "value": 1.0,
+          "numerator": 1,
+          "denominator": 1,
+          "status": "observed",
+          "counts": {
+            "observed": 1,
+            "nullable": 0,
+            "not_collected": 0,
+            "unsupported": 0,
+            "collection_failed": 0,
+            "blocked": 0
+          }
+        },
+        {
+          "metric_id": "video.startup_ms",
+          "definition_version": "1.0.0",
+          "unit": "ms",
+          "aggregation": "mean",
+          "value": 512.3,
+          "numerator": 512.3,
+          "denominator": 1,
+          "status": "observed",
+          "counts": {
+            "observed": 1,
+            "nullable": 0,
+            "not_collected": 0,
+            "unsupported": 0,
+            "collection_failed": 0,
+            "blocked": 0
+          }
+        },
+        {
+          "metric_id": "video.manifest_bytes",
+          "definition_version": "1.0.0",
+          "unit": "byte",
+          "aggregation": "sum",
+          "value": 0.0,
+          "numerator": 0.0,
+          "denominator": 1,
+          "status": "observed",
+          "counts": {
+            "observed": 1,
+            "nullable": 0,
+            "not_collected": 0,
+            "unsupported": 0,
+            "collection_failed": 0,
+            "blocked": 0
+          }
+        }
+      ],
+      "completeness": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "playback": {
+        "played": 1,
+        "failed": 0,
+        "blocked": 0,
+        "not_started": 0,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "execution": {
+        "planned": 1,
+        "not_started": 0,
+        "running": 0,
+        "completed": 1,
+        "failed": 0,
+        "cancelled": 0
+      }
+    },
+    {
+      "bucket_start": null,
+      "dimensions": {
+        "task_type": "website",
+        "mode": "full",
+        "target": "https://secure.example.test/account",
+        "platform": null
+      },
+      "aggregates": [
+        {
+          "metric_id": "website.response_status",
+          "definition_version": "1.0.0",
+          "unit": "ratio",
+          "aggregation": "success_ratio",
+          "value": 1.0,
+          "numerator": 1,
+          "denominator": 1,
+          "status": "observed",
+          "counts": {
+            "observed": 1,
+            "nullable": 0,
+            "not_collected": 0,
+            "unsupported": 0,
+            "collection_failed": 0,
+            "blocked": 0
+          }
+        },
+        {
+          "metric_id": "website.lcp_ms",
+          "definition_version": "1.0.0",
+          "unit": "ms",
+          "aggregation": "mean",
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "status": "blocked",
+          "counts": {
+            "observed": 0,
+            "nullable": 0,
+            "not_collected": 0,
+            "unsupported": 0,
+            "collection_failed": 0,
+            "blocked": 1
+          }
+        }
+      ],
+      "completeness": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      },
+      "playback": null,
+      "execution": {
+        "planned": 1,
+        "not_started": 0,
+        "running": 0,
+        "completed": 1,
+        "failed": 0,
+        "cancelled": 0
+      }
+    },
+    {
+      "bucket_start": null,
+      "dimensions": {
+        "task_type": "website",
+        "mode": "quick",
+        "target": "http://example.test/cache",
+        "platform": null
+      },
+      "aggregates": [
+        {
+          "metric_id": "website.response_status",
+          "definition_version": "1.0.0",
+          "unit": "ratio",
+          "aggregation": "success_ratio",
+          "value": 1.0,
+          "numerator": 1,
+          "denominator": 1,
+          "status": "observed",
+          "counts": {
+            "observed": 1,
+            "nullable": 0,
+            "not_collected": 0,
+            "unsupported": 0,
+            "collection_failed": 0,
+            "blocked": 0
+          }
+        },
+        {
+          "metric_id": "website.lcp_ms",
+          "definition_version": "1.0.0",
+          "unit": "ms",
+          "aggregation": "mean",
+          "value": 88.9,
+          "numerator": 88.9,
+          "denominator": 1,
+          "status": "observed",
+          "counts": {
+            "observed": 1,
+            "nullable": 0,
+            "not_collected": 0,
+            "unsupported": 0,
+            "collection_failed": 0,
+            "blocked": 0
+          }
+        }
+      ],
+      "completeness": {
+        "numerator": 1,
+        "denominator": 2,
+        "rate": 0.5
+      },
+      "playback": null,
+      "execution": {
+        "planned": 2,
+        "not_started": 0,
+        "running": 0,
+        "completed": 1,
+        "failed": 0,
+        "cancelled": 1
+      }
+    }
+  ],
+  "comparison": {
+    "from": "2025-12-31T23:00:00.000Z",
+    "to": "2026-01-01T00:00:00.000Z",
+    "series": []
+  },
+  "anomalies": [
+    {
+      "kind": "blocked",
+      "metric_id": "video.startup_ms",
+      "bucket_start": null,
+      "dimensions": {
+        "task_type": "video",
+        "mode": "full",
+        "target": "https://drm.example.test/watch/7",
+        "platform": "unknown"
+      },
+      "baseline": null,
+      "current": null,
+      "evidence": [
+        {
+          "task_id": "tsk_video_full",
+          "item_id": "itm_video_full_1",
+          "attempt_id": "att_video_full_1_1",
+          "sample_id": "smp_video_full_1_3"
+        }
+      ]
+    },
+    {
+      "kind": "no_data",
+      "metric_id": null,
+      "bucket_start": null,
+      "dimensions": {
+        "task_type": "video",
+        "mode": "full",
+        "target": "https://drm.example.test/watch/7",
+        "platform": "unknown"
+      },
+      "baseline": null,
+      "current": null,
+      "evidence": [
+        {
+          "task_id": "tsk_video_full",
+          "item_id": "itm_video_full_1",
+          "attempt_id": "att_video_full_1_1",
+          "sample_id": null
+        }
+      ]
+    },
+    {
+      "kind": "blocked",
+      "metric_id": "website.lcp_ms",
+      "bucket_start": null,
+      "dimensions": {
+        "task_type": "website",
+        "mode": "full",
+        "target": "https://secure.example.test/account",
+        "platform": null
+      },
+      "baseline": null,
+      "current": null,
+      "evidence": [
+        {
+          "task_id": "tsk_web_full",
+          "item_id": "itm_web_full_1",
+          "attempt_id": "att_web_full_1_1",
+          "sample_id": "smp_web_full_1_9"
+        }
+      ]
+    },
+    {
+      "kind": "no_data",
+      "metric_id": null,
+      "bucket_start": null,
+      "dimensions": {
+        "task_type": "website",
+        "mode": "full",
+        "target": "https://secure.example.test/account",
+        "platform": null
+      },
+      "baseline": null,
+      "current": null,
+      "evidence": [
+        {
+          "task_id": "tsk_web_full",
+          "item_id": "itm_web_full_1",
+          "attempt_id": "att_web_full_1_1",
+          "sample_id": null
+        }
+      ]
+    },
+    {
+      "kind": "no_data",
+      "metric_id": null,
+      "bucket_start": null,
+      "dimensions": {
+        "task_type": "website",
+        "mode": "quick",
+        "target": "http://example.test/cache",
+        "platform": null
+      },
+      "baseline": null,
+      "current": null,
+      "evidence": [
+        {
+          "task_id": "tsk_web_quick",
+          "item_id": "itm_web_quick_2",
+          "attempt_id": "att_web_quick_2_1",
+          "sample_id": null
+        }
+      ]
+    }
+  ]
+}

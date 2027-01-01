@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:netpulse:contract:result:1.0.0",
+  "$defs": {
+    "AttemptStatus": {"enum": ["running", "completed", "failed", "cancelled"]},
+    "Validity": {"enum": ["valid", "invalid"]},
+    "PlaybackState": {"enum": ["played", "failed", "blocked", "not_started"]},
+    "EventKind": {
+      "enum": [
+        "navigate_start", "player_ready", "first_frame", "buffer_start", "buffer_end", "playback_end",
+        "access_block", "collect_timeout", "canceled", "download_start", "first_byte", "ping_start"
+      ]
+    },
+    "ArtifactKind": {"enum": ["screenshot", "trace", "har", "request_summary", "probe"]},
+    "Playback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "play_success", "ended", "canceled", "startup_evidence"],
+      "properties": {
+        "state": {"$ref": "#/$defs/PlaybackState"},
+        "play_success": {"type": "boolean"},
+        "ended": {"type": "boolean"},
+        "canceled": {"type": "boolean"},
+        "startup_evidence": {"enum": ["rvfc", "loadeddata", null]}
+      }
+    },
+    "Error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": {"enum": ["timeout", "process_exit", "protocol_error", "engine_not_available", "canceled_by_user", "unknown"]},
+        "message": {"type": "string", "minLength": 1}
+      }
+    },
+    "TimelineEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at_ms", "kind", "source", "detail", "metric_ids"],
+      "properties": {
+        "at_ms": {"type": "number", "minimum": 0},
+        "kind": {"$ref": "#/$defs/EventKind"},
+        "source": {"$ref": "urn:netpulse:contract:metrics:1.0.0#/$defs/Source"},
+        "detail": {"type": ["string", "null"]},
+        "metric_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "urn:netpulse:contract:metrics:1.0.0#/$defs/MetricId"}}
+      }
+    },
+    "RequestSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "status", "bytes", "duration_ms", "resource_type"],
+      "properties": {
+        "request_id": {"type": "string", "minLength": 1},
+        "status": {"type": ["integer", "null"], "minimum": 100, "maximum": 599},
+        "bytes": {"type": ["integer", "null"], "minimum": 0},
+        "duration_ms": {"type": ["number", "null"], "minimum": 0},
+        "resource_type": {"type": "string", "minLength": 1}
+      }
+    },
+    "Artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id", "kind", "created_at", "captured_window", "visibility",
+        "media_type", "storage_key", "size_bytes", "sha256", "requests"
+      ],
+      "properties": {
+        "artifact_id": {"type": "string", "pattern": "^art_[A-Za-z0-9][A-Za-z0-9_-]*$"},
+        "kind": {"$ref": "#/$defs/ArtifactKind"},
+        "created_at": {"$ref": "urn:netpulse:contract:metrics:1.0.0#/$defs/Timestamp"},
+        "captured_window": {"$ref": "urn:netpulse:contract:metrics:1.0.0#/$defs/Window"},
+        "visibility": {"enum": ["user", "restricted"]},
+        "media_type": {"type": ["string", "null"]},
+        "storage_key": {"type": ["string", "null"]},
+        "size_bytes": {"type": ["integer", "null"], "minimum": 0},
+        "sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "requests": {"anyOf": [{"type": "array", "items": {"$ref": "#/$defs/RequestSummary"}}, {"type": "null"}]}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"kind": {"const": "screenshot"}}, "required": ["kind"]},
+          "then": {"required": ["media_type", "storage_key", "size_bytes", "sha256"], "properties": {"media_type": {"type": "string"}, "storage_key": {"type": "string"}, "size_bytes": {"type": "integer"}, "sha256": {"type": "string"}, "requests": {"type": "null"}}}
+        },
+        {
+          "if": {"properties": {"kind": {"const": "request_summary"}}, "required": ["kind"]},
+          "then": {"required": ["requests"], "properties": {"requests": {"type": "array"}, "media_type": {"type": "null"}, "storage_key": {"type": "null"}, "size_bytes": {"type": "null"}, "sha256": {"type": "null"}}}
+        }
+      ]
+    },
+    "Attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attempt_id", "sequence", "kind", "retry_of_attempt_id", "status", "validity", "invalid_reasons",
+        "playback", "started_at", "finished_at", "error", "samples", "artifacts", "events"
+      ],
+      "properties": {
+        "attempt_id": {"type": "string", "pattern": "^att_[A-Za-z0-9][A-Za-z0-9_-]*$"},
+        "sequence": {"type": "integer", "minimum": 1},
+        "kind": {"enum": ["initial", "retry"]},
+        "retry_of_attempt_id": {"type": ["string", "null"], "pattern": "^att_[A-Za-z0-9][A-Za-z0-9_-]*$"},
+        "status": {"$ref": "#/$defs/AttemptStatus"},
+        "validity": {"$ref": "#/$defs/Validity"},
+        "invalid_reasons": {
+          "type": "array", "uniqueItems": true,
+          "items": {"enum": ["document_hidden", "playback_rate_changed", "canceled_partial", "probe_conflict"]}
+        },
+        "playback": {"anyOf": [{"$ref": "#/$defs/Playback"}, {"type": "null"}]},
+        "started_at": {"$ref": "urn:netpulse:contract:metrics:1.0.0#/$defs/Timestamp"},
+        "finished_at": {"type": ["string", "null"], "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"},
+        "error": {"anyOf": [{"$ref": "#/$defs/Error"}, {"type": "null"}]},
+        "samples": {"type": "array", "items": {"$ref": "urn:netpulse:contract:metrics:1.0.0#/$defs/Sample"}},
+        "artifacts": {"type": "array", "items": {"$ref": "#/$defs/Artifact"}},
+        "events": {"type": "array", "items": {"$ref": "#/$defs/TimelineEvent"}}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"kind": {"const": "initial"}}, "required": ["kind"]},
+          "then": {"properties": {"retry_of_attempt_id": {"type": "null"}}}
+        },
+        {
+          "if": {"properties": {"kind": {"const": "retry"}}, "required": ["kind"]},
+          "then": {"properties": {"retry_of_attempt_id": {"type": "string"}}}
+        },
+        {
+          "if": {"properties": {"status": {"const": "running"}}, "required": ["status"]},
+          "then": {"properties": {"finished_at": {"type": "null"}}}
+        },
+        {
+          "if": {"properties": {"status": {"enum": ["completed", "failed", "cancelled"]}}, "required": ["status"]},
+          "then": {"properties": {"finished_at": {"type": "string"}}}
+        },
+        {
+          "if": {"properties": {"validity": {"const": "valid"}}, "required": ["validity"]},
+          "then": {"properties": {"invalid_reasons": {"maxItems": 0}}}
+        },
+        {
+          "if": {"properties": {"validity": {"const": "invalid"}}, "required": ["validity"]},
+          "then": {"properties": {"invalid_reasons": {"minItems": 1}}}
+        }
+      ]
+    },
+    "Item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["item_id", "target", "platform", "repeat_index", "latest_attempt_id", "attempts"],
+      "properties": {
+        "item_id": {"type": "string", "pattern": "^itm_[A-Za-z0-9][A-Za-z0-9_-]*$"},
+        "target": {"type": "string", "minLength": 1},
+        "platform": {"type": ["string", "null"], "minLength": 1},
+        "repeat_index": {"type": "integer", "minimum": 1},
+        "latest_attempt_id": {"type": ["string", "null"], "pattern": "^att_[A-Za-z0-9][A-Za-z0-9_-]*$"},
+        "attempts": {"type": "array", "items": {"$ref": "#/$defs/Attempt"}}
+      }
+    },
+    "TaskResults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task", "items"],
+      "properties": {
+        "task": {"$ref": "urn:netpulse:contract:task:1.0.0#/$defs/Task"},
+        "items": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/Item"}}
+      }
+    },
+    "DefinitionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["metric_id", "version"],
+      "properties": {
+        "metric_id": {"$ref": "urn:netpulse:contract:metrics:1.0.0#/$defs/MetricId"},
+        "version": {"$ref": "urn:netpulse:contract:metrics:1.0.0#/$defs/DefinitionVersion"}
+      }
+    },
+    "ResultSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["execution", "completeness", "playback"],
+      "properties": {
+        "execution": {"$ref": "urn:netpulse:contract:task:1.0.0#/$defs/ExecutionSummary"},
+        "completeness": {"$ref": "urn:netpulse:contract:task:1.0.0#/$defs/Coverage"},
+        "playback": {"anyOf": [{"$ref": "urn:netpulse:contract:task:1.0.0#/$defs/PlaybackSummary"}, {"type": "null"}]}
+      }
+    },
+    "ResultSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "scope_id", "generated_at", "definitions", "summary", "tasks"],
+      "properties": {
+        "scope": {"enum": ["task", "run"]},
+        "scope_id": {"type": "string", "pattern": "^(?:tsk|run)_[A-Za-z0-9][A-Za-z0-9_-]*$"},
+        "generated_at": {"$ref": "urn:netpulse:contract:metrics:1.0.0#/$defs/Timestamp"},
+        "definitions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/DefinitionRef"}},
+        "summary": {"$ref": "#/$defs/ResultSummary"},
+        "tasks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/TaskResults"}}
+      }
+    }
+  }
+}

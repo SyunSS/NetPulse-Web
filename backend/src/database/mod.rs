@@ -374,6 +374,13 @@ async fn run_migrations(pool: &SqlitePool) -> anyhow::Result<()> {
     // 种子数据：默认指标定义
     seed_metric_definitions(pool).await?;
 
+    crate::measurement::repository::ensure_schema(pool)
+        .await
+        .map_err(|error| anyhow::anyhow!(error.to_string()))?;
+    crate::measurement::repository::import_legacy(pool)
+        .await
+        .map_err(|error| anyhow::anyhow!(error.to_string()))?;
+
     info!("数据库迁移完成（14 张表）",);
     Ok(())
 }
