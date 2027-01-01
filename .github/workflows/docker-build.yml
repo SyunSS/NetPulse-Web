@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - master
-      - refactor/netpulse-v2
     paths-ignore:
       - '**.md'
   workflow_dispatch:
