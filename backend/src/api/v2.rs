@@ -10,7 +10,6 @@ use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
 
 use crate::measurement::model::{CreateTaskRequest, RetryTaskRequest};
-use crate::measurement::repository::read_legacy_task;
 use crate::services::auth_service::{AuthService, Claims};
 use crate::utils::response::AppState;
 use crate::v2::error::ApiError;
@@ -22,7 +21,7 @@ struct Success<T: Serialize> {
     data: T,
 }
 
-fn success<T: Serialize>(status: StatusCode, data: T) -> Response {
+pub(crate) fn success<T: Serialize>(status: StatusCode, data: T) -> Response {
     (
         status,
         Json(Success {
@@ -66,7 +65,6 @@ pub fn v2_routes() -> Router<AppState> {
         .route("/api/v2/tasks/:task_id/cancel", post(cancel_task))
         .route("/api/v2/metrics", get(get_metrics))
         .route("/api/v2/events", get(get_events))
-        .route("/api/v2/legacy/tasks/:legacy_task_id", get(get_legacy_task))
         .route("/api/v2/overview", post(post_overview))
 }
 
@@ -284,19 +282,6 @@ async fn get_events(
     let Query(params) = query.map_err(reject_query)?;
     let page = events::read_events(&state.db, &claims.sub, params).await?;
     Ok(success(StatusCode::OK, page))
-}
-
-async fn get_legacy_task(
-    State(state): State<AppState>,
-    Extension(claims): Extension<Claims>,
-    Path(legacy_task_id): Path<String>,
-) -> Result<Response, ApiError> {
-    let legacy = read_legacy_task(&state.db, &claims.sub, &legacy_task_id)
-        .await
-        .map_err(ApiError::from)?;
-    let legacy = legacy
-        .ok_or_else(|| ApiError::not_found(format!("legacy task {legacy_task_id} not found")))?;
-    Ok(success(StatusCode::OK, legacy))
 }
 
 async fn post_overview(

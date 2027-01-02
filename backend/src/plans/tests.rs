@@ -7,7 +7,6 @@ use chrono::{DateTime, Utc};
 use serde_json::{json, Value};
 use sqlx::SqlitePool;
 use tokio::io::AsyncReadExt;
-use tokio::sync::{broadcast, mpsc};
 use tokio::task::JoinHandle;
 use uuid::Uuid;
 
@@ -24,7 +23,7 @@ use crate::measurement::model::{Mode, Schedule, TaskType};
 use crate::plans::cron::PlanSchedule;
 use crate::plans::{format_utc, scheduler};
 use crate::utils::ratelimit::RateLimiter;
-use crate::utils::response::{AppState, ProgressMessage, TaskJob};
+use crate::utils::response::AppState;
 use crate::v2::executor::TaskExecutor;
 
 const PASSWORD: &str = "PlanTest1234";
@@ -155,15 +154,9 @@ impl TestServer {
             executor
         });
         let config = test_config(&path_text);
-        let (task_tx, _task_rx) = mpsc::channel::<TaskJob>(4);
-        let (progress_tx, _progress_rx) = broadcast::channel::<ProgressMessage>(8);
-        let (cancel_tx, _cancel_rx) = broadcast::channel::<String>(8);
         let state = AppState {
             db: pool.clone(),
             config,
-            task_tx,
-            progress_tx,
-            cancel_tx,
             rate_limiter: Arc::new(RateLimiter::new(100_000, 60)),
             task_executor,
         };
@@ -1627,6 +1620,33 @@ async fn legacy_pool() -> (PathBuf, SqlitePool) {
     let pool = crate::database::init_db(&path.to_string_lossy())
         .await
         .expect("legacy database initializes");
+    sqlx::raw_sql(r#"
+        CREATE TABLE IF NOT EXISTS task_plans (
+            id TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL,
+            name TEXT NOT NULL,
+            description TEXT,
+            cron_expression TEXT,
+            enabled INTEGER DEFAULT 1,
+            last_run_at TEXT,
+            next_run_at TEXT,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        );
+        CREATE TABLE IF NOT EXISTS task_plan_items (
+            id TEXT PRIMARY KEY,
+            plan_id TEXT NOT NULL,
+            task_type TEXT NOT NULL,
+            urls TEXT NOT NULL,
+            options TEXT,
+            repeat_count INTEGER DEFAULT 1,
+            engine TEXT DEFAULT 'headless_chrome',
+            order_index INTEGER DEFAULT 0,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (plan_id) REFERENCES task_plans(id) ON DELETE CASCADE
+        );
+    "#).execute(&pool).await.unwrap();
     (path, pool)
 }
 

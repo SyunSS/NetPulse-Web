@@ -98,8 +98,10 @@ async function checkNavigation(client) {
   await visit('/plans', '测试计划');
   await waitFor(() => evaluate(`!!document.querySelector('a[href="/plans/new"]')`), '新建计划链接');
   await visit('/plans/new', '新建计划', `document.querySelector('a[href="/plans/new"]').click()`);
-  await visit('/legacy', '旧任务（只读）');
+  assert.equal(await evaluate(`document.querySelectorAll('a[href="/legacy"]').length`), 0);
   await visit('/settings', '设置');
+  await waitFor(() => evaluate(`!!document.querySelector('.admin-table tbody tr')`), '管理员用户列表');
+  assert.equal(await evaluate(`document.body.innerText.includes('平台授权状态')`), false);
   await visit('/', '质量概览');
   await visit('/report', '网络质量汇报');
   await visit('/', '质量概览', `document.querySelector('.report-toolbar a').click()`);
@@ -131,6 +133,19 @@ try {
     assert.equal(app.exitCode, null, '隔离服务启动失败');
     return fetch(`${origin}/api/health`).then(r => r.ok, () => false);
   }, '隔离服务');
+  const db = new DatabaseSync(join(work, 'data', 'netpulse.db'), { readOnly: true });
+  try {
+    const tables = new Set(db.prepare("SELECT name FROM sqlite_schema WHERE type='table'").all().map(row => row.name));
+    assert.ok(tables.has('v2_task') && tables.has('v2_plan'));
+    for (const name of ['test_task', 'video_cookie_store', 'v2_legacy_task_snapshot', 'v2_legacy_import']) {
+      assert.equal(tables.has(name), false, name);
+    }
+  } finally {
+    db.close();
+  }
+  for (const path of ['/api/task/list', '/api/v2/legacy/tasks/example', '/api/admin/video-cookies']) {
+    assert.equal((await fetch(origin + path)).status, 404, path);
+  }
   browser = await launchChrome();
   await checkNavigation(browser.client);
   const disconnected = once(browser.client.ws, 'close');

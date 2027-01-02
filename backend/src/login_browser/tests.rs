@@ -11,7 +11,6 @@ use sqlx::SqlitePool;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 use tokio::process::Command;
-use tokio::sync::{broadcast, mpsc};
 use tokio::task::JoinHandle;
 use tokio_tungstenite::tungstenite::Message as WsMessage;
 use uuid::Uuid;
@@ -33,7 +32,7 @@ use crate::measurement::repository::{
     create_task as create_measurement_task, ensure_schema, read_task_detail, read_task_results,
 };
 use crate::utils::ratelimit::RateLimiter;
-use crate::utils::response::{AppState, ProgressMessage, TaskJob};
+use crate::utils::response::AppState;
 use crate::v2::executor::TaskExecutor;
 
 static TEST_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
@@ -200,15 +199,9 @@ impl TestServer {
             allow_private_targets,
             None,
         )));
-        let (task_tx, _task_rx) = mpsc::channel::<TaskJob>(4);
-        let (progress_tx, _) = broadcast::channel::<ProgressMessage>(8);
-        let (cancel_tx, _) = broadcast::channel::<String>(8);
         let state = AppState {
             db: pool.clone(),
             config,
-            task_tx,
-            progress_tx,
-            cancel_tx,
             rate_limiter: Arc::new(RateLimiter::new(100_000, 60)),
             task_executor: None,
         };

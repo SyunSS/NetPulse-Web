@@ -46,8 +46,6 @@ const router = createRouter({
         { path: 'plans/:id/edit', name: 'PlanEdit', component: () => import('@/views/PlanEdit.vue'), meta: { title: '编辑计划' } },
         { path: 'plans/:id/runs', name: 'PlanRuns', component: () => import('@/views/PlanRuns.vue'), meta: { title: '运行记录' } },
         { path: 'runs/:id', name: 'RunDetail', component: () => import('@/views/RunDetail.vue'), meta: { title: '运行结果' } },
-        { path: 'legacy', name: 'Legacy', component: () => import('@/views/Legacy.vue'), meta: { title: '旧任务' } },
-        { path: 'legacy/:id', name: 'LegacyDetail', component: () => import('@/views/LegacyDetail.vue'), meta: { title: '旧任务详情' } },
         { path: 'settings', name: 'Settings', component: () => import('@/views/Settings.vue'), meta: { title: '设置' } },
       ],
     },

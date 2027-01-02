@@ -724,7 +724,7 @@ export function retryBudgetNote(maxAttempts: number, succeeded = false): string 
   if (succeeded) {
     return `这个目标已执行 ${maxAttempts} 次，本次任务已经完成。需要再次测量时，可创建同配置的新任务，本次结果会保留。`
   }
-  return `这个目标已执行 ${maxAttempts} 次，达到本任务的次数上限。旧任务不能再重试，可新建复测任务继续验证，原结果会保留。`
+  return `这个目标已执行 ${maxAttempts} 次，达到本任务的次数上限。可新建复测任务继续验证，原结果会保留。`
 }
 
 function retryExhaustedNextStep(nextStep: string): string {

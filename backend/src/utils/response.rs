@@ -1,12 +1,10 @@
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use axum::Json;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use std::sync::Arc;
-use tokio::sync::{broadcast, mpsc};
 
 use crate::config::AppConfig;
-use crate::models::task::WebsiteResult;
 use crate::utils::ratelimit::RateLimiter;
 use crate::v2::executor::TaskExecutor;
 
@@ -130,79 +128,11 @@ impl<T: Serialize> IntoResponse for ApiResponse<T> {
     }
 }
 
-// ===== 消息系统 =====
-
 /// 应用状态（共享状态）
 #[derive(Clone)]
 pub struct AppState {
     pub db: sqlx::SqlitePool,
     pub config: AppConfig,
-    pub task_tx: mpsc::Sender<TaskJob>,
-    pub progress_tx: broadcast::Sender<ProgressMessage>,
-    pub cancel_tx: broadcast::Sender<String>,
     pub rate_limiter: std::sync::Arc<RateLimiter>,
     pub task_executor: Option<Arc<dyn TaskExecutor>>,
-}
-
-/// 任务作业 — 通过 channel 发送给 Worker
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct TaskJob {
-    pub task_id: String,
-    pub user_id: String,
-    pub task_type: String,
-    pub urls: Vec<String>,
-    pub options: serde_json::Value,
-}
-
-/// 进度消息 — 通过 broadcast 推送给 WebSocket 客户端
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(tag = "type", rename_all = "snake_case")]
-pub enum ProgressMessage {
-    TaskStarted {
-        task_id: String,
-        total_urls: usize,
-    },
-    UrlTesting {
-        task_id: String,
-        url: String,
-        current: usize,
-        total: usize,
-    },
-    UrlCompleted {
-        task_id: String,
-        url: String,
-        result: WebsiteResult,
-    },
-    ProgressUpdate {
-        task_id: String,
-        progress: f64,
-    },
-    Log {
-        task_id: String,
-        level: String,
-        message: String,
-    },
-    TaskCompleted {
-        task_id: String,
-        success_count: usize,
-        fail_count: usize,
-    },
-    TaskFailed {
-        task_id: String,
-        error: String,
-    },
-}
-
-impl ProgressMessage {
-    pub fn task_id(&self) -> &str {
-        match self {
-            Self::TaskStarted { task_id, .. }
-            | Self::UrlTesting { task_id, .. }
-            | Self::UrlCompleted { task_id, .. }
-            | Self::ProgressUpdate { task_id, .. }
-            | Self::Log { task_id, .. }
-            | Self::TaskCompleted { task_id, .. }
-            | Self::TaskFailed { task_id, .. } => task_id,
-        }
-    }
 }

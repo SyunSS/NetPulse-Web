@@ -10,18 +10,6 @@ export interface AdminUser {
   updated_at: string
 }
 
-export interface VideoCookieStatus {
-  platform: string
-  cookie_count: number
-  domains: string[]
-  updated_at: string
-}
-
-export interface VideoCookieStatusList {
-  platforms: string[]
-  cookies: VideoCookieStatus[]
-}
-
 export const adminApi = {
   listUsers() {
     return legacyRequest<AdminUser[]>({ method: 'GET', url: '/admin/users' })
@@ -31,8 +19,5 @@ export const adminApi = {
   },
   deleteUser(userId: string) {
     return legacyRequest<null>({ method: 'DELETE', url: `/admin/users/${encodeURIComponent(userId)}` })
-  },
-  listVideoCookieStatus() {
-    return legacyRequest<VideoCookieStatusList>({ method: 'GET', url: '/admin/video-cookies' })
   },
 }

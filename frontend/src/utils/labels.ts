@@ -31,14 +31,6 @@ export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
   cancelled: '已取消',
 }
 
-export const LEGACY_STATUS_LABELS: Record<string, string> = {
-  pending: '排队中',
-  running: '执行中',
-  completed: '已完成',
-  failed: '失败',
-  cancelled: '已取消',
-}
-
 export const ATTEMPT_STATUS_LABELS: Record<AttemptStatus, string> = {
   running: '执行中',
   completed: '已结束',

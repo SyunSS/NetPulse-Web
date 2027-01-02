@@ -2,9 +2,9 @@ mod api;
 mod capture;
 mod config;
 mod database;
-mod engines;
 mod executor;
 mod login_browser;
+mod mcp;
 mod measurement;
 mod models;
 mod plans;
@@ -14,12 +14,10 @@ mod services;
 mod storage;
 mod utils;
 mod v2;
-mod worker;
 
 use std::net::SocketAddr;
 use std::sync::Arc;
 
-use tokio::sync::{broadcast, mpsc};
 use tower_http::cors::{Any, CorsLayer};
 use tower_http::services::{ServeDir, ServeFile};
 use tracing::{info, warn};
@@ -28,7 +26,6 @@ use crate::config::AppConfig;
 use crate::database::init_db;
 use crate::utils::ratelimit::RateLimiter;
 use crate::utils::response::AppState;
-use crate::worker::TaskWorker;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -73,22 +70,6 @@ async fn main() -> anyhow::Result<()> {
         legacy_plans.skipped_plans
     );
 
-    let (task_tx, task_rx) = mpsc::channel::<crate::utils::response::TaskJob>(32);
-    let (progress_tx, _) = broadcast::channel::<crate::utils::response::ProgressMessage>(256);
-    let (cancel_tx, _) = broadcast::channel::<String>(64);
-    info!("消息通道已创建");
-
-    let cancel_rx = cancel_tx.subscribe();
-    let worker = TaskWorker::new(
-        db_pool.clone(),
-        Arc::new(config.clone()),
-        task_rx,
-        progress_tx.clone(),
-        cancel_rx,
-    );
-    worker.start();
-    info!("TaskWorker 已启动");
-
     let rate_limiter = std::sync::Arc::new(RateLimiter::new(10, 60)); // 每分钟10次
 
     let executor = match crate::executor::Executor::new(
@@ -122,9 +103,6 @@ async fn main() -> anyhow::Result<()> {
     let state = AppState {
         db: db_pool,
         config: config.clone(),
-        task_tx,
-        progress_tx,
-        cancel_tx,
         rate_limiter,
         task_executor,
     };
@@ -140,7 +118,11 @@ async fn main() -> anyhow::Result<()> {
 
     let app = if std::path::Path::new("frontend-dist").exists() {
         info!("前端静态文件模式已启用 (frontend-dist/)");
-        app.fallback_service(
+        app.route(
+            "/api/*path",
+            axum::routing::any(|| async { axum::http::StatusCode::NOT_FOUND }),
+        )
+        .fallback_service(
             ServeDir::new("frontend-dist").fallback(ServeFile::new("frontend-dist/index.html")),
         )
     } else {
@@ -175,8 +157,7 @@ fn init_logging(log_cfg: &crate::config::LoggingConfig) {
     let mut filter: EnvFilter =
         EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(&log_cfg.level));
     filter = filter
-        .add_directive("tungstenite=warn".parse().unwrap())
-        .add_directive("chromiumoxide=off".parse().unwrap());
+        .add_directive("tungstenite=warn".parse().unwrap());
 
     let is_json = log_cfg.format.as_str() == "json";
 

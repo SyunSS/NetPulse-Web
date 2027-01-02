@@ -524,7 +524,6 @@ def build_api(overview, export):
     plan = {"plan_id": "pln_contract", "name": "每日音视频", "enabled": True, "schedule": {"cron": "0 8 * * *", "timezone": "Asia/Shanghai"}, "created_at": "2026-01-01T00:00:00.000Z", "updated_at": "2026-01-01T00:00:00.000Z"}
     run = {"plan_run_id": "run_contract", "plan_id": "pln_contract", "trigger": "manual", "status": "completed", "scheduled_at": None, "started_at": "2026-01-01T00:00:00.000Z", "finished_at": "2026-01-01T00:00:07.000Z", "created_at": "2026-01-01T00:00:00.000Z", "task_ids": ["tsk_video_quick"]}
     event = {"sequence": 7, "occurred_at": "2026-01-01T00:00:06.000Z", "type": "task.finished", "task_id": "tsk_video_quick", "plan_id": None, "plan_run_id": None, "item_id": None, "attempt_id": None, "sample_id": None, "payload": {"status": "completed", "error_code": None}}
-    legacy = {"legacy_task_id": "old-web", "task_type": "website", "status": "completed", "created_at": "2025-01-01T00:00:00Z", "started_at": "2025-01-01T00:00:01Z", "finished_at": "2025-01-01T00:00:02Z", "config": {"repeat_count": 3}, "result": {"kind": "website_result", "rows": [{"id": "old-w-row", "url": "https://legacy.example.test", "load_event_ms": 123.5, "test_count": 3}]}, "logs": [{"level": "info", "message": "old run finished", "created_at": "2025-01-01T00:00:02Z"}], "read_only": True, "semantics": {"aggregation": "legacy_preaggregated", "repeat_count": 3, "retry_visible": False}}
     task_detail = {
         "task": video_quick["task"],
         "metric_definitions": [DEFS[metric_id] for metric_id in video_quick["task"]["metric_ids"]],
@@ -544,7 +543,6 @@ def build_api(overview, export):
         {"schema": "urn:netpulse:contract:api:2.0.0#/$defs/OverviewResponse", "value": {"request_id": "req_contract", "data": overview}},
         {"schema": "urn:netpulse:contract:api:2.0.0#/$defs/EventsResponse", "value": {"request_id": "req_contract", "data": {"events": [event], "next_cursor": "cur_7", "has_more": False}}},
         {"schema": "urn:netpulse:contract:api:2.0.0#/$defs/MetricsResponse", "value": {"request_id": "req_contract", "data": {"catalog_version": CATALOG["catalog_version"], "modes": CATALOG["modes"], "metrics": CATALOG["metrics"]}}},
-        {"schema": "urn:netpulse:contract:api:2.0.0#/$defs/LegacyResponse", "value": {"request_id": "req_contract", "data": legacy}},
         {"schema": "urn:netpulse:contract:api:2.0.0#/$defs/ErrorBody", "value": {"request_id": "req_contract", "error": {"code": "conflict", "message": "attempt has already finished", "retryable": False}}},
     ]
 

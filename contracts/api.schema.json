@@ -92,10 +92,6 @@
           }
         }
       }
-    },
-    "LegacyResponse": {
-      "type": "object", "additionalProperties": false, "required": ["request_id", "data"],
-      "properties": {"request_id": {"$ref": "#/$defs/RequestId"}, "data": {"$ref": "urn:netpulse:contract:legacy:1.0.0#/$defs/LegacyTask"}}
     }
   }
 }

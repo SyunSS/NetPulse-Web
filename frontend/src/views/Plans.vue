@@ -158,7 +158,7 @@ onMounted(() => {
   </header>
 
   <section class="plan-guide" aria-label="计划说明">
-    <p><strong>计划怎么用？</strong>先新建计划并添加测试项；启用后会按设定时间自动运行，未启用也可以点「立即运行」。运行结果在「运行记录」里查看，旧任务不参与计划运行。</p>
+    <p><strong>计划怎么用？</strong>先新建计划并添加测试项；启用后会按设定时间自动运行，未启用也可以点「立即运行」。运行结果在「运行记录」里查看。</p>
     <div class="inline-guide-actions">
       <button class="btn btn--secondary btn--sm" type="button" @click="openGuide('share')">查看说明</button>
     </div>

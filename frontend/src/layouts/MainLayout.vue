@@ -152,10 +152,6 @@ onBeforeUnmount(() => {
           <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="12" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M3 8h14M7 3v3M13 3v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></span>
           <span class="nav-text">测试计划</span>
         </router-link>
-        <router-link class="nav-item" :class="{ 'is-active': route.name === 'Legacy' || route.name === 'LegacyDetail' }" to="/legacy" active-class="">
-          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 5.5h12M4 10h12M4 14.5h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /><circle cx="15.5" cy="14.5" r="2" fill="none" stroke="currentColor" stroke-width="1.4" /></svg></span>
-          <span class="nav-text">旧任务</span>
-        </router-link>
         <router-link class="nav-item" :class="{ 'is-active': route.name === 'Settings' }" to="/settings" active-class="">
           <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M10 2.8v2M10 15.2v2M2.8 10h2M15.2 10h2M4.9 4.9l1.4 1.4M13.7 13.7l1.4 1.4M15.1 4.9l-1.4 1.4M6.3 13.7l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></span>
           <span class="nav-text">设置</span>

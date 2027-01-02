@@ -2,24 +2,20 @@ pub mod admin;
 pub mod auth;
 pub mod login_browser;
 pub mod metrics;
-pub mod plan;
 pub mod plan_v2;
-pub mod task;
 pub mod v2;
-pub mod ws;
 
 use std::sync::Arc;
 
 use axum::{
-    extract::{Extension, State},
+    extract::State,
     middleware,
     routing::get,
     Router,
 };
 use tracing::info;
 
-use crate::services::auth_service::{AuthService, Claims};
-use crate::services::task_service::TaskService;
+use crate::services::auth_service::AuthService;
 use crate::utils::response::{ok, AppError, AppState};
 use crate::login_browser::{LoginBrowserConfig, LoginBrowserManager};
 
@@ -37,11 +33,8 @@ pub fn build_router_with_login_browser(
 ) -> Router {
     // 需要认证的路由
     let protected_routes = Router::new()
-        .nest("/api/task", task::task_routes())
-        .nest("/api/plan", plan::plan_routes())
         .nest("/api/admin", admin::admin_routes())
         .nest("/api", metrics::metrics_routes())
-        .route("/api/dashboard/stats", get(dashboard_stats))
         .route_layer(middleware::from_fn_with_state(
             state.clone(),
             auth_middleware,
@@ -50,13 +43,11 @@ pub fn build_router_with_login_browser(
     // 公开路由（无需认证）
     let public_routes = Router::new()
         .route("/api/health", get(health_check))
-        .nest("/api/auth", auth::auth_routes())
-        .nest("/api/ws", ws::ws_routes());
+        .nest("/api/auth", auth::auth_routes());
 
-    let v2_routes = v2::v2_routes().route_layer(middleware::from_fn_with_state(
-        state.clone(),
-        v2::auth_middleware,
-    ));
+    let v2_routes = v2::v2_routes()
+        .merge(crate::mcp::keys::routes())
+        .route_layer(middleware::from_fn_with_state(state.clone(), v2::auth_middleware));
     let plan_v2_routes = plan_v2::plan_v2_routes().route_layer(
         middleware::from_fn_with_state(state.clone(), v2::auth_middleware),
     );
@@ -68,6 +59,7 @@ pub fn build_router_with_login_browser(
     let login_stream_routes = login_browser::stream_routes(login_browser);
 
     Router::new()
+        .merge(crate::mcp::routes())
         .merge(public_routes)
         .merge(protected_routes)
         .merge(v2_routes)
@@ -84,20 +76,6 @@ async fn health_check() -> axum::Json<crate::utils::response::ApiResponse<serde_
         "service": "NetPulse Web",
         "version": env!("CARGO_PKG_VERSION"),
     })))
-}
-
-/// Dashboard 统计数据
-async fn dashboard_stats(
-    State(state): State<AppState>,
-    Extension(claims): Extension<Claims>,
-) -> Result<
-    axum::Json<crate::utils::response::ApiResponse<crate::services::task_service::DashboardStats>>,
-    AppError,
-> {
-    let stats = TaskService::get_dashboard_stats(&state.db, &claims.sub)
-        .await
-        .map_err(|e| AppError::internal(&e.to_string()))?;
-    Ok(axum::Json(ok(stats)))
 }
 
 /// JWT 认证中间件
