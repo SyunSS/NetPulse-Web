@@ -9,7 +9,7 @@ use super::error::{MeasurementError, MeasurementResult};
 use super::ids;
 use super::model::{
     Artifact, Attempt, AttemptError, AttemptStatus, CreateTaskRequest, DefinitionRef,
-    ExecutionSummary, Item, LegacyLog, LegacyResult, LegacySemantics, LegacyTask, MetricDefinition,
+    ExecutionSummary, Item, MetricDefinition,
     Playback, PlaybackState, Reason, ResultSet, Sample, Source, Task, TaskDetail, TaskItemState,
     TaskPage, TaskResults, TaskStatus, TaskType, TimelineEvent, Window,
 };
@@ -19,7 +19,6 @@ use super::rules::{
 };
 
 const SCHEMA_SQL: &str = include_str!("../../../contracts/sqlite/schema.sql");
-const LEGACY_SQL: &str = include_str!("../../../contracts/sqlite/legacy-migration.sql");
 
 fn decode<T: DeserializeOwned>(value: &str, field: &str) -> MeasurementResult<T> {
     serde_json::from_value(json!(value))
@@ -57,25 +56,6 @@ async fn sync_catalog(pool: &SqlitePool) -> MeasurementResult<()> {
         .bind(definition_json)
         .execute(&mut *transaction)
         .await?;
-    }
-    transaction.commit().await?;
-    Ok(())
-}
-
-pub async fn import_legacy(pool: &SqlitePool) -> MeasurementResult<()> {
-    let exists: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'test_task'",
-    )
-    .fetch_one(pool)
-    .await?;
-    if exists == 0 {
-        return Ok(());
-    }
-    let mut transaction = pool.begin().await?;
-    if exists == 1 {
-        sqlx::raw_sql(LEGACY_SQL)
-            .execute(&mut *transaction)
-            .await?;
     }
     transaction.commit().await?;
     Ok(())
@@ -1265,62 +1245,4 @@ pub async fn set_item_platform(
     }
     transaction.commit().await?;
     read_task_detail(pool, task_id).await
-}
-
-pub async fn read_legacy_task(
-    pool: &SqlitePool,
-    user_id: &str,
-    legacy_task_id: &str,
-) -> MeasurementResult<Option<LegacyTask>> {
-    let legacy_table: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'test_task'",
-    )
-    .fetch_one(pool)
-    .await?;
-    if legacy_table == 0 {
-        return Ok(None);
-    }
-    let row = sqlx::query(
-        "SELECT s.legacy_task_id, s.task_type, s.status, s.config_raw, s.created_at, s.started_at, s.finished_at, s.result_kind, s.result_rows_json, s.logs_json FROM v2_legacy_task_snapshot s JOIN test_task t ON t.id = s.legacy_task_id WHERE s.legacy_task_id = ? AND t.user_id = ?",
-    )
-    .bind(legacy_task_id)
-    .bind(user_id)
-    .fetch_optional(pool)
-    .await?;
-    let Some(row) = row else {
-        return Ok(None);
-    };
-    let config_raw: String = row.try_get("config_raw")?;
-    let config = serde_json::from_str(&config_raw).unwrap_or_else(|_| json!({"raw": config_raw}));
-    let result_kind: Option<String> = row.try_get("result_kind")?;
-    let result_rows_json: String = row.try_get("result_rows_json")?;
-    let logs_json: String = row.try_get("logs_json")?;
-    let result = result_kind
-        .map(|kind| {
-            let rows: Vec<serde_json::Value> = serde_json::from_str(&result_rows_json)?;
-            Ok::<_, MeasurementError>(LegacyResult { kind, rows })
-        })
-        .transpose()?;
-    let logs: Vec<LegacyLog> = serde_json::from_str(&logs_json)?;
-    let repeat_count = config
-        .get("repeat_count")
-        .and_then(serde_json::Value::as_u64)
-        .and_then(|value| u32::try_from(value).ok());
-    Ok(Some(LegacyTask {
-        legacy_task_id: row.try_get("legacy_task_id")?,
-        task_type: decode(&row.try_get::<String, _>("task_type")?, "legacy task_type")?,
-        status: row.try_get("status")?,
-        created_at: row.try_get("created_at")?,
-        started_at: row.try_get("started_at")?,
-        finished_at: row.try_get("finished_at")?,
-        config,
-        result,
-        logs,
-        read_only: true,
-        semantics: LegacySemantics {
-            aggregation: "legacy_preaggregated".to_string(),
-            repeat_count,
-            retry_visible: false,
-        },
-    }))
 }
