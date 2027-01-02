@@ -101,7 +101,6 @@ ID 前缀固定：`tsk_`、`itm_`、`att_`、`smp_`、`art_`、`pln_`、`pit_`�
 | `GET /api/v2/runs/{plan_run_id}/export` | `?format=xlsx\|csv\|json`，默认 XLSX；二进制附件 | 200 |
 | `POST /api/v2/overview` | `OverviewQuery` → `Overview` | 200 |
 | `GET /api/v2/events` | 事件游标页 | 200 |
-| `GET /api/v2/legacy/tasks/{legacy_task_id}` | 只读 `LegacyTask` | 200 |
 
 创建任务时 `repeat_count` 默认 1，`max_attempts` 默认 1，`metric_ids` 默认取模式全部必采指标。`repeat_count` 与 `max_attempts` 为 1..100；`targets` 必须唯一且非空，最多 1000 个；`target_count * repeat_count` 使用带溢出检查的乘法并限制在 5000 以内。需要重复同一目标时使用 `repeat_count`。计划项沿用同样默认值；`enabled` 默认 true，`schedule=null` 表示手工运行。计划创建至少一个 Item。
 
@@ -135,13 +134,9 @@ ID 前缀固定：`tsk_`、`itm_`、`att_`、`smp_`、`art_`、`pln_`、`pit_`�
 - `value_shift` 只在 `anomaly_rule` 非空、基线与当前值均非空、两侧分母均不小于 `minimum_denominator` 时计算；`relative_change=abs(current-baseline)/abs(baseline)`，基线为 0 时当前值非 0 即触发。证据最多 20 条，按 task、item、attempt、sample 排序。
 - 每条证据包含 `task_id`、`item_id`、`attempt_id` 与可选 `sample_id`，可由结果接口直接定位。
 
-## SQLite 增量迁移与旧记录
+## SQLite 表结构
 
 新表全部使用 `v2_` 前缀。`sqlite/schema.sql` 创建 `v2_plan`、`v2_plan_item`、`v2_plan_run`、`v2_task`、`v2_item`、`v2_attempt`、`v2_sample`、`v2_attempt_event`、`v2_artifact`、`v2_definition`、`v2_event`；约束包含状态枚举、重复/重试关系、单 Attempt 单指标、终态时间、JSON 有效性与外键。`ensure_schema` 使用事务并同步指标定义，可重复执行。
-
-`sqlite/legacy-migration.sql` 只新增 `v2_legacy_task_snapshot` 与 `v2_legacy_import`，从旧 `test_task`、四类旧结果表和 `task_log` 复制原始字段到 JSON，不修改旧表、不删除旧行、不添加外键。首次导入后再次运行不覆盖快照；旧表后续变更保留在原表，快照保持首次导入内容。旧任务、旧聚合均值、重复次数、视频首次失败被覆盖的事实全部按原字段保留。
-
-旧记录不转换为 v2 Item/Attempt/Sample，不推断缺失指标、不补零、不生成完整率、不还原重试历史。`LegacyTask.read_only=true`，`semantics.aggregation=legacy_preaggregated`、`retry_visible=false`。旧 `config` 无法解析为 JSON 时在只读响应中放入 `{"raw":"..."}`。旧记录接口不提供更新、删除、重试或导出到 v2 统计。读取旧记录必须 `JOIN test_task` 并用当前用户 `user_id` 校验所有权；快照本身不承担授权。旧任务行被删除后，快照仍保留，但该接口不再返回记录。
 
 ## 统一导出投影
 
@@ -155,7 +150,7 @@ ID 前缀固定：`tsk_`、`itm_`、`att_`、`smp_`、`art_`、`pln_`、`pit_`�
 
 ## 引擎与前端接口
 
-引擎调用者使用 `measurement::ids` 生成 ID，使用 `rules::resolve_task_request` 解析默认值、1000 目标上限、5000 计划 Item 上限与模式校验，使用 `repository::create_task` 建立 Item，使用 `repository::set_task_status` 推进任务生命周期，使用 `repository::set_item_platform` 写入注册表解析后的 Item 平台（视频初始 `unknown`），使用 `repository::save_attempt` 写入 Attempt。`save_attempt` 只接受 `status=running` 的任务。运行中的视频 Attempt 可省略 Playback，终态视频必须提供 Playback；运行中的 Attempt 只写生命周期，终态 Attempt 一次提交全部 Sample、Artifact、事件。`save_attempt` 在 `BEGIN IMMEDIATE` 事务中只读取任务元数据和目标 Item 的 Attempt 序号，不加载其他 Item 或样本，因此单任务多次写入保持线性；事务失败回滚 Attempt、样本与事件。`repository::read_task_detail`、`read_task_results`、`read_run_results` 返回契约对象并重算汇总；`repository::read_task_page` 返回按用户隔离的分页摘要。`repository::read_legacy_task` 接收当前用户 ID 并校验旧任务所有权。
+引擎调用者使用 `measurement::ids` 生成 ID，使用 `rules::resolve_task_request` 解析默认值、1000 目标上限、5000 计划 Item 上限与模式校验，使用 `repository::create_task` 建立 Item，使用 `repository::set_task_status` 推进任务生命周期，使用 `repository::set_item_platform` 写入注册表解析后的 Item 平台（视频初始 `unknown`），使用 `repository::save_attempt` 写入 Attempt。`save_attempt` 只接受 `status=running` 的任务。运行中的视频 Attempt 可省略 Playback，终态视频必须提供 Playback；运行中的 Attempt 只写生命周期，终态 Attempt 一次提交全部 Sample、Artifact、事件。`save_attempt` 在 `BEGIN IMMEDIATE` 事务中只读取任务元数据和目标 Item 的 Attempt 序号，不加载其他 Item 或样本，因此单任务多次写入保持线性；事务失败回滚 Attempt、样本与事件。`repository::read_task_detail`、`read_task_results`、`read_run_results` 返回契约对象并重算汇总；`repository::read_task_page` 返回按用户隔离的分页摘要。
 
 前端直接使用 `types.ts`。Task/Attempt 的 `completed` 不得渲染为业务成功；业务成功读取指定指标的 `success_ratio` 或视频 `playback.rate`。Sample 是非判别联合：只有 `observed` 有数值，其他状态显示未采集、目标不支持、采集失败或访问受限。比率分子分母位于总览 `Aggregate`、`Coverage` 与 `PlaybackSummary`，不放在原子 Sample。`blocked` 在任务、Attempt、Sample、Playback 中是不同字段，不能互相替代。完整 URL、账号与原始日志默认隐藏；截图与请求摘要通过 Artifact 展示，请求摘要仅含 `request_id`、`status`、`bytes`、`duration_ms`、`resource_type`。
 

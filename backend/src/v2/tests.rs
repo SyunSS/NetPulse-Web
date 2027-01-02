@@ -8,7 +8,7 @@ use axum::http::StatusCode;
 use chrono::{DateTime, Duration as ChronoDuration, SecondsFormat, Utc};
 use serde_json::{json, Value};
 use sqlx::SqlitePool;
-use tokio::sync::{broadcast, mpsc};
+use tokio::sync::mpsc;
 use tokio::task::JoinHandle;
 use uuid::Uuid;
 
@@ -26,7 +26,7 @@ use crate::measurement::repository::{
     create_task, read_task_detail, save_attempt, set_task_status,
 };
 use crate::utils::ratelimit::RateLimiter;
-use crate::utils::response::{AppState, ProgressMessage, TaskJob};
+use crate::utils::response::AppState;
 
 use super::executor::{ExecutorError, TaskExecutor};
 use super::overview::{DimKey, Granularity};
@@ -140,15 +140,9 @@ impl TestServer {
             .await
             .expect("temporary database initializes");
         let config = test_config(&path_text);
-        let (task_tx, _task_rx) = mpsc::channel::<TaskJob>(4);
-        let (progress_tx, _progress_rx) = broadcast::channel::<ProgressMessage>(8);
-        let (cancel_tx, _cancel_rx) = broadcast::channel::<String>(8);
         let state = AppState {
             db: pool.clone(),
             config,
-            task_tx,
-            progress_tx,
-            cancel_tx,
             rate_limiter: Arc::new(RateLimiter::new(100_000, 60)),
             task_executor: executor,
         };
@@ -1693,108 +1687,6 @@ async fn events_paginate_and_bind_cursors_to_filters() {
         .await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
     assert_error(&body, "cursor_invalid");
-    server.stop().await;
-}
-
-#[tokio::test]
-async fn legacy_tasks_are_read_only_and_owner_scoped() {
-    let server = TestServer::start(None).await;
-    let alice = server.user("legacy-alice").await;
-    let bob = server.user("legacy-bob").await;
-    for (task_id, user_id, config) in [
-        (
-            "legacy-alice-task",
-            alice.id.as_str(),
-            r#"{"repeat_count":3}"#,
-        ),
-        ("legacy-bob-task", bob.id.as_str(), r#"{"repeat_count":2}"#),
-        ("legacy-invalid-task", alice.id.as_str(), "not-json"),
-    ] {
-        sqlx::query(
-            "INSERT INTO test_task (id, user_id, task_type, status, config, created_at, started_at, finished_at) VALUES (?, ?, 'website', 'completed', ?, '2025-01-01T00:00:00Z', '2025-01-01T00:00:01Z', '2025-01-01T00:00:02Z')",
-        )
-        .bind(task_id)
-        .bind(user_id)
-        .bind(config)
-        .execute(&server.pool)
-        .await
-        .unwrap();
-    }
-    sqlx::query(
-        "INSERT INTO website_result (id, task_id, url, test_count, created_at) VALUES ('legacy-row', 'legacy-alice-task', 'https://legacy.example.test', 3, '2025-01-01T00:00:02Z')",
-    )
-    .execute(&server.pool)
-    .await
-    .unwrap();
-    sqlx::query(
-        "INSERT INTO task_log (id, task_id, level, message, created_at) VALUES ('legacy-log', 'legacy-alice-task', 'info', 'old run finished', '2025-01-01T00:00:02Z')",
-    )
-    .execute(&server.pool)
-    .await
-    .unwrap();
-    crate::measurement::repository::import_legacy(&server.pool)
-        .await
-        .unwrap();
-    let (status, body) = server
-        .get("/api/v2/legacy/tasks/legacy-alice-task", Some(&alice.token))
-        .await;
-    assert_eq!(status, StatusCode::OK, "{body}");
-    let legacy = &body["data"];
-    assert_eq!(legacy["legacy_task_id"], "legacy-alice-task");
-    assert_eq!(legacy["task_type"], "website");
-    assert_eq!(legacy["status"], "completed");
-    assert_eq!(legacy["config"]["repeat_count"], 3);
-    assert_eq!(legacy["result"]["kind"], "website_result");
-    assert_eq!(
-        legacy["result"]["rows"][0]["url"],
-        "https://legacy.example.test"
-    );
-    assert_eq!(legacy["logs"][0]["message"], "old run finished");
-    assert_eq!(legacy["read_only"], true);
-    assert_eq!(legacy["semantics"]["aggregation"], "legacy_preaggregated");
-    assert_eq!(legacy["semantics"]["repeat_count"], 3);
-    assert_eq!(legacy["semantics"]["retry_visible"], false);
-
-    let (status, body) = server
-        .get("/api/v2/legacy/tasks/legacy-bob-task", Some(&alice.token))
-        .await;
-    assert_eq!(status, StatusCode::NOT_FOUND, "{body}");
-    assert_error(&body, "not_found");
-    let (status, body) = server
-        .get(
-            "/api/v2/legacy/tasks/legacy-invalid-task",
-            Some(&alice.token),
-        )
-        .await;
-    assert_eq!(status, StatusCode::OK, "{body}");
-    assert_eq!(body["data"]["config"], json!({"raw": "not-json"}));
-    assert!(body["data"]["semantics"]["repeat_count"].is_null());
-
-    sqlx::query(
-        "UPDATE test_task SET config = '{\"repeat_count\":9}' WHERE id = 'legacy-alice-task'",
-    )
-    .execute(&server.pool)
-    .await
-    .unwrap();
-    let (status, body) = server
-        .get("/api/v2/legacy/tasks/legacy-alice-task", Some(&alice.token))
-        .await;
-    assert_eq!(status, StatusCode::OK, "{body}");
-    assert_eq!(body["data"]["config"]["repeat_count"], 3);
-    assert_eq!(body["data"]["semantics"]["repeat_count"], 3);
-
-    sqlx::query("DELETE FROM test_task WHERE id = 'legacy-invalid-task'")
-        .execute(&server.pool)
-        .await
-        .unwrap();
-    let (status, body) = server
-        .get(
-            "/api/v2/legacy/tasks/legacy-invalid-task",
-            Some(&alice.token),
-        )
-        .await;
-    assert_eq!(status, StatusCode::NOT_FOUND, "{body}");
-    assert_error(&body, "not_found");
     server.stop().await;
 }
 
