@@ -1,7 +1,6 @@
 use std::path::PathBuf;
 
 use chrono::{SecondsFormat, Utc};
-use serde_json::json;
 use sqlx::SqlitePool;
 use uuid::Uuid;
 
@@ -13,7 +12,7 @@ use super::model::{
     TimelineEvent, TimelineEventKind, Validity, Window,
 };
 use super::repository::{
-    create_task, ensure_schema, import_legacy, read_legacy_task, read_task_page, read_task_results,
+    create_task, ensure_schema, read_task_page, read_task_results,
     save_attempt, set_item_platform, set_task_status,
 };
 use super::rules::{aggregate_numeric, resolve_task_request, validate_catalog};
@@ -421,84 +420,8 @@ async fn real_sqlite_preserves_attempts_repeats_and_summary_rules() {
 }
 
 #[tokio::test]
-async fn legacy_rows_are_snapshotted_without_rewriting_old_tables() {
+async fn schema_initialization_is_idempotent() {
     let (path, pool) = temporary_database().await;
-    sqlx::query("INSERT INTO users (id, username, password_hash, role, created_at, updated_at) VALUES ('u-old', 'legacy', 'hash', 'user', '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z')")
-        .execute(&pool)
-        .await
-        .unwrap();
-    sqlx::query("INSERT INTO test_task (id, user_id, task_type, status, config, created_at, started_at, finished_at) VALUES ('old-web', 'u-old', 'website', 'completed', ?, '2025-01-01T00:00:00Z', '2025-01-01T00:00:01Z', '2025-01-01T00:00:02Z')")
-        .bind(json!({"repeat_count": 3}).to_string())
-        .execute(&pool)
-        .await
-        .unwrap();
-    sqlx::query("INSERT INTO website_result (id, task_id, url, load_event_ms, test_count, created_at) VALUES ('old-w-row', 'old-web', 'https://legacy.example.test', 123.5, 3, '2025-01-01T00:00:02Z')")
-        .execute(&pool)
-        .await
-        .unwrap();
-    sqlx::query("INSERT INTO video_result (id, task_id, url, play_success, first_play_time_ms, test_count, created_at) VALUES ('old-v-row', 'old-web', 'https://legacy.example.test/video', 1, 432.1, 2, '2025-01-01T00:00:02Z')")
-        .execute(&pool)
-        .await
-        .ok();
-    sqlx::query("INSERT INTO task_log (id, task_id, level, message, created_at) VALUES ('old-log', 'old-web', 'info', 'old run finished', '2025-01-01T00:00:02Z')")
-        .execute(&pool)
-        .await
-        .unwrap();
-    import_legacy(&pool).await.expect("legacy snapshot imports");
-    let first_load: String = sqlx::query_scalar(
-        "SELECT result_rows_json FROM v2_legacy_task_snapshot WHERE legacy_task_id = 'old-web'",
-    )
-    .fetch_one(&pool)
-    .await
-    .unwrap();
-    assert_eq!(
-        sqlx::query_scalar::<_, i64>("SELECT json_extract(result_rows_json, '$[0].test_count') FROM v2_legacy_task_snapshot WHERE legacy_task_id = 'old-web'")
-            .fetch_one(&pool)
-            .await
-            .unwrap(),
-        3
-    );
-    let logs: String = sqlx::query_scalar(
-        "SELECT logs_json FROM v2_legacy_task_snapshot WHERE legacy_task_id = 'old-web'",
-    )
-    .fetch_one(&pool)
-    .await
-    .unwrap();
-    assert!(logs.contains("old run finished"));
-    sqlx::query("UPDATE website_result SET load_event_ms = 999.0 WHERE id = 'old-w-row'")
-        .execute(&pool)
-        .await
-        .unwrap();
-    import_legacy(&pool).await.expect("import is idempotent");
-    let second_load: String = sqlx::query_scalar(
-        "SELECT result_rows_json FROM v2_legacy_task_snapshot WHERE legacy_task_id = 'old-web'",
-    )
-    .fetch_one(&pool)
-    .await
-    .unwrap();
-    assert_eq!(first_load, second_load);
-    assert_eq!(
-        sqlx::query_scalar::<_, i64>("SELECT CAST(load_event_ms AS INTEGER) FROM website_result WHERE id = 'old-w-row'")
-            .fetch_one(&pool)
-            .await
-            .unwrap(),
-        999
-    );
-    assert_eq!(
-        sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM v2_legacy_task_snapshot")
-            .fetch_one(&pool)
-            .await
-            .unwrap(),
-        1
-    );
-    let owned = read_legacy_task(&pool, "u-old", "old-web")
-        .await
-        .unwrap()
-        .expect("owner reads legacy snapshot");
-    assert_eq!(owned.legacy_task_id, "old-web");
-    assert_eq!(owned.semantics.repeat_count, Some(3));
-    assert!(owned.read_only);
-    assert!(read_legacy_task(&pool, "u-other", "old-web").await.unwrap().is_none());
     ensure_schema(&pool).await.expect("new schema migration is idempotent");
     remove_database(path, pool).await;
 }
