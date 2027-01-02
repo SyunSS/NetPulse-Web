@@ -55,8 +55,8 @@ jobs:
       - name: Test MCP in isolated container
         run: |
           docker run -d --name mcp-test -p 127.0.0.1:13000:3000 "$REGISTRY/$IMAGE_NAME:$GITHUB_SHA"
-          trap 'docker stop mcp-test' EXIT
-          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:13000/api/health
+          trap 'docker stop -t 1 mcp-test' EXIT
+          curl --retry 20 --retry-all-errors --retry-delay 1 --max-time 3 -fsS http://127.0.0.1:13000/api/health
           node tests/mcp.mjs
 
       - name: Publish verified image
