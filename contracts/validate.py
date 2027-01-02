@@ -400,7 +400,6 @@ def main():
     for example in json.loads((ROOT / "samples/api.json").read_text())["examples"]:
         validate(example["schema"], example["value"])
     assert (ROOT / "sqlite/schema.sql").is_file()
-    assert (ROOT / "sqlite/legacy-migration.sql").is_file()
     print(f"validated schemas={len(SCHEMAS)} tasks={len(tasks)} overview_series={len(overview['series'])} export_lines={len(lines)}")
 
 

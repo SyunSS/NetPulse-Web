@@ -470,17 +470,3 @@ export type ExportLine =
     }
   | {kind: "artifact"; export_version: "1.0.0"; context: ExportContext; artifact: Artifact}
   | {kind: "task_summary"; export_version: "1.0.0"; task: Task};
-
-export interface LegacyTask {
-  legacy_task_id: string;
-  task_type: TaskType;
-  status: "pending" | "running" | "completed" | "failed" | "cancelled";
-  created_at: string;
-  started_at: string | null;
-  finished_at: string | null;
-  config: unknown;
-  result: {kind: "website_result" | "video_result" | "download_result" | "ping_result"; rows: Array<Record<string, unknown>>} | null;
-  logs: Array<{level: string; message: string; created_at: string}>;
-  read_only: true;
-  semantics: {aggregation: "legacy_preaggregated"; repeat_count: number | null; retry_visible: false};
-}

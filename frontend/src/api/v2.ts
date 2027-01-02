@@ -2,7 +2,6 @@ import type {
   CreateTaskRequest,
   Mode,
   EventPage,
-  LegacyTask,
   MetricsCatalog,
   Overview,
   OverviewQuery,
@@ -14,7 +13,7 @@ import type {
   TaskDetail,
   TaskType,
 } from '@/types/contracts'
-import { legacyRequest, v2Blob, v2Request } from './http'
+import { v2Blob, v2Request } from './http'
 
 export interface TaskPage {
   items: Task[]
@@ -53,27 +52,6 @@ export interface EventQuery {
   limit?: number
   task_id?: string
   plan_run_id?: string
-}
-
-export interface LegacyListItem {
-  id: string
-  user_id: string
-  task_type: string
-  status: string
-  config: string
-  progress: number | null
-  result: string | null
-  error_msg: string | null
-  created_at: string
-  started_at: string | null
-  finished_at: string | null
-}
-
-export interface LegacyListPage {
-  tasks: LegacyListItem[]
-  total: number
-  page: number
-  size: number
 }
 
 export type ExportFormat = 'xlsx' | 'csv' | 'json'
@@ -146,9 +124,6 @@ export const v2Api = {
   events(query: EventQuery) {
     return v2Request<EventPage>({ method: 'GET', url: '/events', params: query })
   },
-  legacyTask(legacyTaskId: string) {
-    return v2Request<LegacyTask>({ method: 'GET', url: `/legacy/tasks/${legacyTaskId}` })
-  },
   taskExport(taskId: string, format: TaskExportFormat) {
     return v2Blob({ method: 'GET', url: `/tasks/${taskId}/export`, params: { format } })
   },
@@ -187,9 +162,6 @@ export const v2Api = {
   },
   runResults(runId: string) {
     return v2Request<ResultSet>({ method: 'GET', url: `/runs/${runId}/results` })
-  },
-  legacyTasks(page: number, pageSize: number) {
-    return legacyRequest<LegacyListPage>({ method: 'GET', url: '/task/list', params: { page, size: pageSize } })
   },
 }
 
