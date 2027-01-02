@@ -89,7 +89,7 @@ executor/                                任务调度、Item 执行、重试、�
 measurement/                             契约模型、指标目录、校验规则、SQLite 仓储
         │
         ▼
-SQLite（v2_* 表 + 兼容的旧表）──► /api/v2 ──► frontend（Vue 3）
+SQLite（v2_* 表）──► /api/v2 ──► frontend（Vue 3）
         ▲
         │
 plans/                                   计划、cron 调度、运行快照、旧计划迁移
@@ -97,9 +97,9 @@ plans/                                   计划、cron 调度、运行快照、�
 
 | 路径 | 职责 |
 | --- | --- |
-| `backend/src/main.rs` | 加载配置、创建默认配置、初始化数据库与旧数据导入、启动 v1 兼容 Worker、v2 Executor、v2 计划调度器与 HTTP 服务 |
-| `backend/src/api/` | `/api/v2`（`v2.rs`、`plan_v2.rs`）、认证、v1 兼容任务与计划接口、管理接口 |
-| `backend/src/measurement/` | 测量模型、指标目录、请求解析与校验规则、`v2_*` 表结构、任务/结果/旧任务读取 |
+| `backend/src/main.rs` | 加载配置、创建默认配置、初始化数据库与旧计划迁移、启动 v2 Executor、v2 计划调度器与 HTTP 服务 |
+| `backend/src/api/` | `/api/v2`（`v2.rs`、`plan_v2.rs`）、认证、管理接口 |
+| `backend/src/measurement/` | 测量模型、指标目录、请求解析与校验规则、`v2_*` 表结构、任务与结果读取 |
 | `backend/src/capture/browser/` | Chrome 进程、profile 租约、CDP WebSocket、BrowserContext、Page、事件与会话状态 |
 | `backend/src/capture/web/` | 网页采集、probe 注入、Resource Timing、LCP/CLS/长任务、取消处理 |
 | `backend/src/capture/video/` | 视频采集、媒体元素 probe、请求归属、播放状态与时间线分析 |
@@ -109,8 +109,7 @@ plans/                                   计划、cron 调度、运行快照、�
 | `backend/src/plans/` | 计划模型与仓储、cron 解析、运行生命周期与调度、旧计划迁移 |
 | `backend/src/platforms/` | 视频平台注册表、URL 关键词匹配、平台适配提示 |
 | `backend/src/report/v2/` | 结果导出：xlsx、csv、json |
-| `backend/src/worker/`、`backend/src/engines/`、`backend/src/scheduler/` | v1 兼容链路，保留旧任务执行与旧引擎；新任务不经过这些模块 |
-| `backend/src/database/` | SQLite 连接、旧表建表与列迁移，调用 `measurement` 的 v2 表初始化与旧任务快照导入 |
+| `backend/src/database/` | SQLite 连接、账号与指标表初始化，调用 `measurement` 初始化 v2 表 |
 | `frontend/src/` | `views/` 页面、`layouts/` 布局、`components/` 组件、`api/` 客户端、`stores/` 状态、`router/` 路由、`types/contracts.ts` 契约类型 |
 | `contracts/` | 指标目录、JSON Schema、样例、校验脚本与 SQLite schema；`metrics.json` 与 `sqlite/*.sql` 在编译期嵌入后端 |
 | `tests/fixtures/` | 本地 HTTP 与媒体 fixture 服务、对账脚本；生成物位于 `tests/fixtures/.generated/` |
@@ -119,7 +118,7 @@ plans/                                   计划、cron 调度、运行快照、�
 
 ### 浏览器与 CDP
 
-v2 网页与视频采集使用 `backend/src/capture/browser/` 的自建 CDP 会话层，通过 `tokio-tungstenite` 维护浏览器 WebSocket，不依赖 `chromiumoxide`。旧 `engines/`、`worker/` 中的 `chromiumoxide` 依赖只服务于 v1 兼容链路。
+v2 网页与视频采集使用 `backend/src/capture/browser/` 的自建 CDP 会话层，通过 `tokio-tungstenite` 维护浏览器 WebSocket，不依赖 `chromiumoxide`。
 
 - `BrowserHost` 拥有一个 Chrome 进程、profile 租约与 CDP 连接。进程使用独立进程组，`--remote-debugging-port=0`，端口与 WebSocket 路径从 profile 的 `DevToolsActivePort` 读取。
 - 每次采集创建独立 `BrowserContext` 与 `Page`，隔离 cookie、localStorage 与缓存；跨站 iframe 通过自动附加（flatten session）进入同一事件流，事件按 `session_id` 关联。
@@ -163,7 +162,7 @@ cargo run --manifest-path backend/Cargo.toml
 
 首次启动时，`config/config.toml` 不存在会从 `backend/config.toml` 生成，并把占位 JWT secret 替换为随机 UUID。默认 `[browser].path` 与 `[video_browser].path` 为 `/usr/bin/chromium`，本机 Chrome 位于其他路径时修改这两个配置项。手工复制 `backend/config.toml` 后，占位 secret 会触发配置校验失败，需要同时写入至少 32 字节的随机值。
 
-后端默认监听 `0.0.0.0:3000`。启动时执行 v2 表初始化、旧任务快照导入与旧计划迁移，然后启动 v2 Executor、v2 计划调度器和 v1 兼容 Worker。
+后端默认监听 `0.0.0.0:3000`。启动时执行 v2 表初始化与旧计划迁移，然后启动 v2 Executor 和计划调度器。
 
 ### 前端开发
 
@@ -193,7 +192,7 @@ cargo run --manifest-path backend/Cargo.toml
 
 ### 页面与路由
 
-前端路由包含：登录（`/login`）、汇报视图（`/report`）、质量概览（`/`）、测试任务（`/tasks`、`/tasks/new`、`/tasks/:id`）、测试计划（`/plans`、`/plans/new`、`/plans/:id/edit`、`/plans/:id/runs`、`/runs/:id`）、旧任务（`/legacy`、`/legacy/:id`）与设置（`/settings`）。设置页只保存浏览器本地偏好并读取健康检查与指标版本，不写入后端配置。
+前端路由包含：登录（`/login`）、汇报视图（`/report`）、质量概览（`/`）、测试任务（`/tasks`、`/tasks/new`、`/tasks/:id`）、测试计划（`/plans`、`/plans/new`、`/plans/:id/edit`、`/plans/:id/runs`、`/runs/:id`）与设置（`/settings`）。设置页只保存浏览器本地偏好并读取健康检查与指标版本，不写入后端配置。
 
 顶栏“使用说明”打开五节使用指南；首次访问提示可关闭并记住状态。任务详情按目标一行展示最近一次结果，选中后查看指标与证据；登录受阻目标可打开内置浏览器窗口，登录完成后关闭并保存资料。重试次数用尽时页面提供“新建复测任务”，创建同类型、模式、目标与指标集的新任务，旧结果保持不变。
 
@@ -287,9 +286,9 @@ benchmark 脚本托管启动新版服务、创建任务并核对结果、导出�
 | `[task]` | `concurrency` | `5` | 在途任务数上限，也是浏览器采集与轻量采集的并发上限；排队上限为该值的 4 倍（至少 4） |
 | | `timeout_seconds` | `120` | 单个 Item 的采集执行预算，从进入采集器到采集返回 |
 | | `allow_private_targets` | `false` | 允许回环、私网、CGNAT、链路本地、保留网段等非公网目标；默认拒绝，只在本地 fixture 测试中设为 `true` |
-| `[storage]` | `screenshot_dir` | `./data/screenshots` | 截图目录；v1 兼容链路写入，启动时确保存在 |
-| | `excel_dir` | `./data/excel` | v1 兼容导出目录；启动时确保存在。v2 导出在内存中生成 |
-| | `secure_dir` | `./storage` | 加密密钥与本地敏感状态目录；旧 Cookie 存储的加密密钥位于此处，需要持久化并保持未跟踪 |
+| `[storage]` | `screenshot_dir` | `./data/screenshots` | 预留截图目录，启动时确保存在 |
+| | `excel_dir` | `./data/excel` | 预留导出目录，启动时确保存在。v2 导出在内存中生成 |
+| | `secure_dir` | `./storage` | 内置浏览器登录资料目录，需要持久化并保持未跟踪 |
 | `[jwt]` | `secret` | 默认占位值 | 配置缺失时启动生成随机值；手工配置必须替换占位值且不少于 32 字节 |
 | | `expiration_hours` | `24` | JWT 有效期 |
 | `[[video_platforms]]` | `name` | `youtube` 等 | 平台键，统一转为小写；重复、空名称、`unknown` 会被忽略 |
@@ -324,7 +323,6 @@ benchmark 脚本托管启动新版服务、创建任务并核对结果、导出�
 | `GET` | `/api/v2/metrics` | 指标目录与模式策略 | 200 |
 | `GET` | `/api/v2/events` | 事件游标页 | 200 |
 | `POST` | `/api/v2/overview` | 质量总览查询 | 200 |
-| `GET` | `/api/v2/legacy/tasks/{legacy_task_id}` | 只读旧任务快照 | 200 |
 
 创建任务请求字段：`task_type`（`website`、`video`、`download`、`ping`）、`mode`（`quick`、`full`）、`targets`（唯一、非空、最多 1000 个）、`repeat_count`（默认 1，1 到 100）、`max_attempts`（默认 1，1 到 100）、`metric_ids`（默认取模式全部必采指标，只能从当前模式必采指标中选择）。`target_count × repeat_count` 上限为 5000。需要重复同一目标时使用 `repeat_count`。
 
@@ -419,28 +417,7 @@ curl -s -X POST http://127.0.0.1:3000/api/v2/tasks \
 
 只有终态任务进入总览，并按 `finished_at` 归入时间桶；指标聚合按最新 Attempt 的 `Sample.observed_window.ended_at` 归桶，只统计最新 Attempt。聚合分母只包含 `observed` 样本；`blocked`、`collection_failed`、`not_collected`、`unsupported`、`nullable` 进入 `counts`。`success_ratio` 仅用于定义了 `success_when` 的指标，分子为 0 时比率为 0 且为有效值。分母为 0 时 `value=null`，聚合状态按 `collection_failed > blocked > not_collected > unsupported > nullable > no_data` 选择。`previous_period` 使用等长时间窗 `[from-(to-from), from)` 生成独立的 `comparison.series`。异常证据定位到 `task_id`、`item_id`、`attempt_id` 与可选 `sample_id`。
 
-## 兼容接口与旧数据迁移
-
-### v1 兼容接口
-
-`/api/task` 与 `/api/plan` 作为 v1 兼容接口保留，新界面不调用它们的写接口；新任务与计划使用 `/api/v2`。旧 `PlanScheduler` 已停止启动，旧计划在启动时迁移到 v2，由 v2 计划调度器运行。
-
-- `GET /api/task/list` 等旧任务读接口供旧任务页面使用；详情页通过 `GET /api/v2/legacy/tasks/{legacy_task_id}` 读取只读快照。
-- `/api/plan` 属于兼容接口，不代表新的计划编辑入口；计划和运行记录使用 `/api/v2/plans` 与 `/api/v2/runs`。
-- `/api/admin` 保留用户管理与旧视频 Cookie 存储接口。v2 视频采集通过 `video_browser.user_data_dir` 复用浏览器登录状态，不读取旧 `video_cookie_store`。
-- `/api/dashboard/stats`、`/api/metrics`、`/api/task`、`/api/plan`、`/api/admin` 使用 v1 的 `{code,msg,data}` 响应结构；`/api/v2` 使用 `{request_id,data}` 与 `{request_id,error}` 结构。
-
-### 旧数据库
-
-SQLite 结构创建与增量迁移位于 `backend/src/database/mod.rs` 与 `contracts/sqlite/schema.sql`。启动时：
-
-1. 创建或补充旧表结构。
-2. 执行 `contracts/sqlite/schema.sql`，创建 `v2_plan`、`v2_plan_item`、`v2_plan_run`、`v2_task`、`v2_item`、`v2_attempt`、`v2_sample`、`v2_attempt_event`、`v2_artifact`、`v2_definition`、`v2_event` 等表，并同步指标定义。
-3. 执行 `contracts/sqlite/legacy-migration.sql`，把旧 `test_task`、四类结果表与 `task_log` 的原始字段复制到 `v2_legacy_task_snapshot` 与 `v2_legacy_import`。快照只在新任务 ID 不存在时插入，旧表不改写、不删除；首次导入后再次启动不覆盖已有快照。
-
-旧记录不转换为 v2 的 Item、Attempt、Sample，不补零、不推断缺失指标、不生成完整率、不还原重试历史。`GET /api/v2/legacy/tasks/{legacy_task_id}` 返回 `read_only=true`、`semantics.aggregation=legacy_preaggregated`、`retry_visible=false`；读取时通过 `test_task.user_id` 校验当前用户所有权，旧任务行删除后返回 `not_found`。旧 `config` 无法解析为 JSON 时以 `{"raw":"..."}` 返回。
-
-### 旧计划
+## 旧计划迁移
 
 启动时 `plans::import_legacy_plans` 将 `task_plans` 与 `task_plan_items` 迁移到 v2：
 
@@ -459,10 +436,10 @@ SQLite 结构创建与增量迁移位于 `backend/src/database/mod.rs` 与 `cont
 | 路径 | 内容 |
 | --- | --- |
 | `config/config.toml` | 运行配置；首次启动生成，已被 `.gitignore` 忽略 |
-| `data/netpulse.db`（含 `-wal`、`-shm`） | SQLite 数据库、旧任务快照、v2 记录 |
-| `data/screenshots`、`data/excel` | v1 兼容截图与导出目录 |
+| `data/netpulse.db`（含 `-wal`、`-shm`） | SQLite 数据库、v2 记录 |
+| `data/screenshots`、`data/excel` | 预留截图与导出目录 |
 | `logs/netpulse.log*` | 按天滚动日志 |
-| `storage/` | `secure_dir`，旧 Cookie 加密密钥等本地敏感状态 |
+| `storage/` | `secure_dir`，内置浏览器登录资料 |
 | `video_browser.user_data_dir` | 可选的共享登录 profile 目录；内置登录资料存放在 `storage.secure_dir`，需要持久化 |
 
 备份数据库时停止服务或同时复制数据库、`-wal` 与 `-shm` 文件。`storage/` 与数据库目录属于敏感运行数据，不提交到仓库。
