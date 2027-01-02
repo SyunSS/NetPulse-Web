@@ -2996,47 +2996,6 @@
       }
     },
     {
-      "schema": "urn:netpulse:contract:api:2.0.0#/$defs/LegacyResponse",
-      "value": {
-        "request_id": "req_contract",
-        "data": {
-          "legacy_task_id": "old-web",
-          "task_type": "website",
-          "status": "completed",
-          "created_at": "2025-01-01T00:00:00Z",
-          "started_at": "2025-01-01T00:00:01Z",
-          "finished_at": "2025-01-01T00:00:02Z",
-          "config": {
-            "repeat_count": 3
-          },
-          "result": {
-            "kind": "website_result",
-            "rows": [
-              {
-                "id": "old-w-row",
-                "url": "https://legacy.example.test",
-                "load_event_ms": 123.5,
-                "test_count": 3
-              }
-            ]
-          },
-          "logs": [
-            {
-              "level": "info",
-              "message": "old run finished",
-              "created_at": "2025-01-01T00:00:02Z"
-            }
-          ],
-          "read_only": true,
-          "semantics": {
-            "aggregation": "legacy_preaggregated",
-            "repeat_count": 3,
-            "retry_visible": false
-          }
-        }
-      }
-    },
-    {
       "schema": "urn:netpulse:contract:api:2.0.0#/$defs/ErrorBody",
       "value": {
         "request_id": "req_contract",
