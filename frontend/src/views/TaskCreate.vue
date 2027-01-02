@@ -246,7 +246,7 @@ onMounted(() => {
       <label class="field" for="max-attempts">
         <span class="field-label">最多执行次数</span>
         <input id="max-attempts" v-model.number="maxAttempts" type="number" min="1" max="100" step="1" :disabled="submitting" />
-        <span class="field-help">单个目标最多执行几次（1–100），包含失败后的重试；只测一次保持 1。达到上限后旧任务不再接受重试，可新建复测任务，原结果会保留。</span>
+        <span class="field-help">单个目标最多执行几次（1–100），包含失败后的重试；只测一次保持 1。达到上限后该目标无法在当前任务中重试，可新建复测任务，原结果会保留。</span>
       </label>
 
       <div class="field field--wide">

@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { legacyRequest, apiErrorDetail, apiErrorMessage } from '@/api/http'
 import { v2Api } from '@/api/v2'
 import AccountAdmin from '@/components/AccountAdmin.vue'
+import McpAccess from '@/components/McpAccess.vue'
 import StateNotice from '@/components/StateNotice.vue'
 import { useAuthStore } from '@/stores/auth'
 import { usePrefsStore } from '@/stores/prefs'
@@ -88,7 +89,7 @@ onMounted(() => {
   <header class="page-head">
     <div>
       <h1>设置</h1>
-      <p class="page-subtitle">本页保存浏览器本地偏好，并读取服务状态与指标版本；不写入后端配置。</p>
+      <p class="page-subtitle">设置浏览器偏好，管理当前账号的 MCP 密钥，查看服务状态与指标版本。</p>
     </div>
   </header>
 
@@ -124,9 +125,9 @@ onMounted(() => {
         <div class="fact"><span class="fact-name">角色</span><span class="fact-value">{{ auth.isAdmin ? '管理员' : '用户' }}</span></div>
         <div class="fact"><span class="fact-name">用户 ID</span><span class="fact-value mono" style="font-size:12.5px">{{ auth.user?.id || '—' }}</span></div>
       </div>
-      <p v-if="auth.isAdmin" class="inline-note mt-16">下方用户管理与平台授权状态调用现有管理接口；平台授权状态只读展示，不导入、导出或删除会话凭据。</p>
-      <p v-else class="inline-note mt-16" data-tone="warn">后端配置不在此页面修改；界面不提供模拟保存。</p>
     </section>
+
+    <McpAccess class="settings-mcp" />
 
     <section class="panel panel-pad settings-guide" aria-labelledby="guide-title">
       <h2 id="guide-title" class="section-title">使用指引</h2>
@@ -165,7 +166,7 @@ onMounted(() => {
         <div class="fact"><span class="fact-name">指标数量</span><span class="fact-value">{{ metricCount ?? '—' }}</span></div>
         <div class="fact"><span class="fact-name">测试模式数量</span><span class="fact-value">{{ modeCount ?? '—' }}</span></div>
       </div>
-      <p class="field-help mt-16">任务、概览、计划、旧任务与导出接口的可用状态见对应页面。</p>
+      <p class="field-help mt-16">任务、概览、计划与导出接口的可用状态见对应页面。</p>
     </section>
   </div>
 
@@ -189,6 +190,7 @@ onMounted(() => {
 }
 
 .settings-admin,
+.settings-mcp,
 .settings-guide {
   grid-column: 1 / -1;
 }
